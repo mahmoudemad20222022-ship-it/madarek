@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم الأدمن - إدارة المدرسين</title>
+  <title>مدارك - لوحة تحكم الأدمن</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 24px; }
@@ -22,8 +22,8 @@
 <body>
   <div class="container">
     <div class="card">
-      <h2 style="margin:0;">لوحة تحكم الأدمن — طلبات المدرسين</h2>
-      <p style="color:#4b5563;margin:6px 0 0;">اعتماد أو رفض حسابات المدرسين المسجلين في المنصة.</p>
+      <h2 style="margin:0;">منصة مدارك — لوحة تحكم الأدمن</h2>
+      <p style="color:#4b5563;margin:6px 0 0;">اعتماد أو رفض حسابات المدرسين المسجلين في منصة مدارك.</p>
     </div>
 
     <div class="card">
@@ -34,7 +34,7 @@
   <script>
     const SUPABASE_URL = "https://cntkjbjnfgdctiqthutn.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_BGhDQmbSr0rTdRze-gsYfw_Ag59Drnj";
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     async function loadTeachers() {
       const { data: teachers, error } = await supabaseClient
