@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>في انتظار موافقة الإدارة</title>
+  <title>مدارك - في انتظار موافقة الإدارة</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 24px; }
@@ -21,16 +21,16 @@
 </head>
 <body>
   <div class="box">
-    <span class="badge" id="status-badge">قيد المراجعة — في انتظار موافقة الأدمن</span>
-    <h2 id="welcome-title">أهلًا بك أيها المدرس</h2>
-    <p id="status-desc">حسابك قيد المراجعة حاليًا من قِبل إدارة المنصة. بمجرد اعتماد حسابك سيتم نقلك تلقائيًا إلى لوحة إضافة الكورسات والمواد التعليمية.</p>
+    <span class="badge" id="status-badge">قيد المراجعة — في انتظار موافقة الإدارة</span>
+    <h2 id="welcome-title">أهلًا بك في منصة مدارك</h2>
+    <p id="status-desc">حسابك قيد المراجعة حاليًا من قِبل إدارة منصة مدارك. بمجرد اعتماد حسابك سيتم نقلك تلقائيًا إلى لوحة إضافة الكورسات والمواد التعليمية.</p>
 
     <div class="policy-box">
-      <h3>سياسات المنصة، طريقة التعامل، ونسبة المنصة</h3>
+      <h3>سياسات منصة مدارك، طريقة التعامل، ونسبة المنصة</h3>
       <ul>
-        <li><strong>سياسات المحتوى:</strong> يجب أن تكون جميع الكورسات والمواد التعليمية المضافة أصلية، واضحة، ومناسبة للطلاب ومطابقة لنظام المنصة.</li>
+        <li><strong>سياسات المحتوى:</strong> يجب أن تكون جميع الكورسات والمواد التعليمية المضافة أصلية، واضحة، ومناسبة للطلاب ومطابقة لنظام منصة مدارك.</li>
         <li><strong>طريقة التعامل:</strong> يُرجى الالتزام بالتواصل المهني والرد المنظم على استفسارات الطلاب والالتزام بمواعيد الدورات المعلنة.</li>
-        <li><strong>نسبة المنصة:</strong> نسبة المنصة هي <strong>20%</strong> من إجمالي اشتراكات الكورسات/المدفوعات التي تتم عبر المنصة، وتُحتسب تلقائيًا وفق التقارير المعتمدة.</li>
+        <li><strong>نسبة المنصة:</strong> نسبة منصة مدارك هي <strong>20%</strong> من إجمالي اشتراكات الكورسات/المدفوعات التي تتم عبر المنصة، وتُحتسب تلقائيًا وفق التقارير المعتمدة.</li>
       </ul>
     </div>
 
@@ -44,7 +44,7 @@
   <script>
     const SUPABASE_URL = "https://cntkjbjnfgdctiqthutn.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_BGhDQmbSr0rTdRze-gsYfw_Ag59Drnj";
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     async function checkApprovalStatus() {
       const { data: sessionData } = await supabaseClient.auth.getSession();
@@ -65,7 +65,7 @@
         return;
       }
 
-      document.getElementById("welcome-title").textContent = `أهلًا بك يا ${data.full_name}`;
+      document.getElementById("welcome-title").textContent = `أهلًا بك يا ${data.full_name} في منصة مدارك`;
 
       if (data.role === "student") {
         window.location.href = "student.html";
@@ -79,9 +79,9 @@
         const badge = document.getElementById("status-badge");
         badge.textContent = "مرفوض — تواصل مع الإدارة";
         badge.classList.add("rejected");
-        document.getElementById("status-desc").textContent = "نأسف، لم يتم اعتماد حسابك كمدرس حاليًا. يمكنك التواصل مع الإدارة لمراجعة الطلب.";
+        document.getElementById("status-desc").textContent = "نأسف، لم يتم اعتماد حسابك كمدرس في منصة مدارك حاليًا. يمكنك التواصل مع الإدارة لمراجعة الطلب.";
       } else {
-        document.getElementById("live-status").textContent = "ما زال حسابك في انتظار موافقة الأدمن (يتم التحديث تلقائيًا)...";
+        document.getElementById("live-status").textContent = "ما زال حسابك في انتظار موافقة الإدارة (يتم التحديث تلقائيًا)...";
       }
     }
 
