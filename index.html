@@ -8,7 +8,7 @@
   <style>
     body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; position: relative; }
     .card { position: relative; z-index: 1; background: rgba(255, 255, 255, 0.96); width: 100%; max-width: 420px; padding: 24px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
-    .brand-hero { font-size: 38px; font-weight: 800; text-align: center; color: #1e3a8a; letter-spacing: 0.5px; margin: 0 0 14px; line-height: 1.2; }
+    .brand-hero { font-size: 38px; font-weight: 800; text-align: center; color: #1e3a8a; letter-spacing: 0.5px; margin: 0 0 14px; line-height: 1.2; cursor: pointer; user-select: none; }
     .watermark-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center; gap: 48px; padding: 24px; }
     .watermark-word { font-size: 46px; font-weight: 800; color: rgba(30, 58, 138, 0.055); transform: rotate(-22deg); user-select: none; white-space: nowrap; }
     h2 { margin: 0 0 16px; text-align: center; color: #111827; font-size: 20px; }
@@ -37,7 +37,7 @@
     <div class="watermark-word">مدارك</div>
   </div>
   <div class="card">
-    <div class="brand-hero">مدارك</div>
+    <div class="brand-hero" id="brand-logo">مدارك</div>
     <h2>أهلًا بك في المنصة</h2>
 
     <div class="tabs">
@@ -66,4 +66,131 @@
       <input type="email" id="email" placeholder="example@mail.com" required />
 
       <label>كلمة المرور</label>
-      <input type="password" id="password" placeholder="6 أحرف أو
+      <input type="password" id="password" placeholder="6 أحرف أو أكثر" required />
+
+      <button type="submit" class="submit-btn" id="submit-btn">إنشاء الحساب</button>
+    </form>
+
+    <div id="msg"></div>
+
+    <div class="owner-admin-link" id="owner-admin-box">
+      <a href="admin.html">لوحة تحكم الأدمن</a>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://cntkjbjnfgdctiqthutn.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_BGhDQmbSr0rTdRze-gsYfw_Ag59Drnj";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const ownerAdminBox = document.getElementById("owner-admin-box");
+    const brandLogo = document.getElementById("brand-logo");
+
+    function unlockOwnerPanel() {
+      localStorage.setItem("madarek_owner_device", "1");
+      ownerAdminBox.style.display = "block";
+    }
+
+    if (window.location.hash === "#owner=madarek30005102201112") {
+      unlockOwnerPanel();
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+
+    if (localStorage.getItem("madarek_owner_device") === "1") {
+      ownerAdminBox.style.display = "block";
+    }
+
+    let tapCount = 0;
+    let tapTimer = null;
+    brandLogo.addEventListener("click", () => {
+      tapCount += 1;
+      clearTimeout(tapTimer);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        unlockOwnerPanel();
+        return;
+      }
+      tapTimer = setTimeout(() => {
+        tapCount = 0;
+      }, 1800);
+    });
+
+    let mode = "signup";
+
+    function switchMode(newMode) {
+      mode = newMode;
+      document.getElementById("tab-signup").classList.toggle("active", mode === "signup");
+      document.getElementById("tab-login").classList.toggle("active", mode === "login");
+      document.getElementById("signup-fields").style.display = mode === "signup" ? "block" : "none";
+      document.getElementById("submit-btn").textContent = mode === "signup" ? "إنشاء الحساب" : "دخول";
+      document.getElementById("msg").textContent = "";
+    }
+
+    document.getElementById("tab-signup").addEventListener("click", () => switchMode("signup"));
+    document.getElementById("tab-login").addEventListener("click", () => switchMode("login"));
+
+    document.getElementById("role").addEventListener("change", () => {
+      const role = document.getElementById("role").value;
+      document.getElementById("subject-box").style.display = role === "teacher" ? "block" : "none";
+    });
+
+    async function redirectByProfile(userId) {
+      const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("role, status")
+        .eq("id", userId)
+        .single();
+
+      if (error || !data) {
+        document.getElementById("msg").innerHTML = "<span style='color:#dc2626'>تعذر قراءة بيانات الحساب: " + (error ? error.message : "") + "</span>";
+        return;
+      }
+
+      if (data.role === "student") {
+        window.location.href = "student.html";
+      } else if (data.role === "teacher") {
+        if (data.status === "approved") {
+          window.location.href = "teacher-dashboard.html";
+        } else {
+          window.location.href = "teacher-pending.html";
+        }
+      }
+    }
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submit-btn");
+      const msg = document.getElementById("msg");
+      btn.disabled = true;
+      msg.style.color = "#374151";
+      msg.textContent = "جاري المعالجة...";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (mode === "signup") {
+        const full_name = document.getElementById("full_name").value.trim();
+        const role = document.getElementById("role").value;
+        const subject = role === "teacher" ? document.getElementById("subject").value.trim() : null;
+
+        if (!full_name) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "يرجى إدخال الاسم الكامل.";
+          btn.disabled = false;
+          return;
+        }
+        if (role === "teacher" && !subject) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "يرجى إدخال المادة الدراسية للمدرس.";
+          btn.disabled = false;
+          return;
+        }
+
+        const { data: authData, error: signUpError } = await supabaseClient.auth.signUp({ email, password });
+
+        if (signUpError) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "خطأ أثناء التسجيل: " + signUpError.message;
+          btn.disabled = false;
+          return;
+        }
