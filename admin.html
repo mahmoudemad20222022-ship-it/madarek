@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الصفحة الرئيسية</title>
+  <title>لوحة الإدارة - Admin</title>
   <style>
     body {
       font-family: Tahoma, Arial, sans-serif;
@@ -13,7 +13,7 @@
       color: #222;
     }
     header {
-      background: #1e293b;
+      background: #0f172a;
       color: #fff;
       padding: 16px 24px;
       display: flex;
@@ -26,59 +26,116 @@
       font-weight: bold;
     }
     .container {
-      max-width: 900px;
+      max-width: 800px;
       margin: 30px auto;
       padding: 0 16px;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
-    }
-    .card {
+    form, .item {
       background: #fff;
-      border-radius: 10px;
       padding: 18px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-    .card h3 {
-      margin-top: 0;
-      color: #0f172a;
-    }
-    .empty {
-      background: #fff;
-      padding: 24px;
       border-radius: 10px;
-      text-align: center;
-      color: #64748b;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+    input, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      margin: 8px 0 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+    }
+    button {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #0369a1;
+    }
+    .delete-btn {
+      background: #dc2626;
+      padding: 6px 12px;
+      margin-top: 8px;
+    }
+    .delete-btn:hover {
+      background: #b91c1c;
     }
   </style>
 </head>
 <body>
   <header>
-    <div><strong>موقعي</strong></div>
-    <a href="admin.html">لوحة الإدارة (Admin)</a>
+    <div><strong>لوحة الإدارة (Admin)</strong></div>
+    <a href="index.html">العودة للرئيسية</a>
   </header>
 
   <div class="container">
-    <h2>أحدث العناصر</h2>
-    <div id="itemsList" class="grid"></div>
+    <form id="addForm">
+      <h2>إضافة عنصر جديد</h2>
+      <label>العنوان</label>
+      <input type="text" id="title" required placeholder="اكتب العنوان هنا" />
+
+      <label>الوصف</label>
+      <textarea id="description" rows="3" required placeholder="اكتب الوصف هنا"></textarea>
+
+      <button type="submit">حفظ العنصر</button>
+    </form>
+
+    <h2>العناصر الحالية</h2>
+    <div id="adminItems"></div>
   </div>
 
   <script>
-    const itemsList = document.getElementById("itemsList");
-    const items = JSON.parse(localStorage.getItem("site_items") || "[]");
+    const addForm = document.getElementById("addForm");
+    const adminItems = document.getElementById("adminItems");
 
-    if (items.length === 0) {
-      itemsList.innerHTML = '<div class="empty">لا توجد عناصر حالياً. أضف عناصر من صفحة Admin.</div>';
-    } else {
-      itemsList.innerHTML = items.map(item => `
-        <div class="card">
+    function getItems() {
+      return JSON.parse(localStorage.getItem("site_items") || "[]");
+    }
+
+    function saveItems(items) {
+      localStorage.setItem("site_items", JSON.stringify(items));
+      renderAdminItems();
+    }
+
+    function renderAdminItems() {
+      const items = getItems();
+      if (items.length === 0) {
+        adminItems.innerHTML = "<p>لا توجد عناصر مضافة بعد.</p>";
+        return;
+      }
+
+      adminItems.innerHTML = items.map((item, index) => `
+        <div class="item">
           <h3>${escapeHTML(item.title)}</h3>
           <p>${escapeHTML(item.description)}</p>
+          <button class="delete-btn" onclick="deleteItem(${index})">حذف</button>
         </div>
       `).join("");
     }
+
+    window.deleteItem = function(index) {
+      const items = getItems();
+      items.splice(index, 1);
+      saveItems(items);
+    };
+
+    addForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const title = document.getElementById("title").value.trim();
+      const description = document.getElementById("description").value.trim();
+      if (!title || !description) return;
+
+      const items = getItems();
+      items.unshift({ title, description });
+      saveItems(items);
+      addForm.reset();
+    });
 
     function escapeHTML(str) {
       return String(str)
@@ -87,6 +144,8 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
+    renderAdminItems();
   </script>
 </body>
 </html>
