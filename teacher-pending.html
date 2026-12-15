@@ -6,8 +6,10 @@
   <title>مدارك - في انتظار موافقة الإدارة</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 24px; }
-    .box { max-width: 720px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+    body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 24px; position: relative; }
+    .box { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; background: rgba(255, 255, 255, 0.96); padding: 28px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+    .watermark-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center; gap: 48px; padding: 24px; }
+    .watermark-word { font-size: 46px; font-weight: 800; color: rgba(30, 58, 138, 0.055); transform: rotate(-22deg); user-select: none; white-space: nowrap; }
     .badge { display: inline-block; background: #fef3c7; color: #92400e; padding: 6px 14px; border-radius: 999px; font-weight: bold; font-size: 14px; }
     .badge.rejected { background: #fee2e2; color: #991b1b; }
     .policy-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 18px; margin: 18px 0; line-height: 1.8; }
@@ -20,6 +22,17 @@
   </style>
 </head>
 <body>
+  <div class="watermark-layer" aria-hidden="true">
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+  </div>
   <div class="box">
     <span class="badge" id="status-badge">قيد المراجعة — في انتظار موافقة الإدارة</span>
     <h2 id="welcome-title">أهلًا بك في منصة مدارك</h2>
