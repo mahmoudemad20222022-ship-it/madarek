@@ -6,9 +6,12 @@
   <title>مدارك - التسجيل والدخول</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-    .card { background: #fff; width: 100%; max-width: 420px; padding: 24px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
-    h2 { margin: 0 0 16px; text-align: center; color: #111827; }
+    body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; position: relative; }
+    .card { position: relative; z-index: 1; background: rgba(255, 255, 255, 0.96); width: 100%; max-width: 420px; padding: 24px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+    .brand-hero { font-size: 38px; font-weight: 800; text-align: center; color: #1e3a8a; letter-spacing: 0.5px; margin: 0 0 14px; line-height: 1.2; }
+    .watermark-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center; gap: 48px; padding: 24px; }
+    .watermark-word { font-size: 46px; font-weight: 800; color: rgba(30, 58, 138, 0.055); transform: rotate(-22deg); user-select: none; white-space: nowrap; }
+    h2 { margin: 0 0 16px; text-align: center; color: #111827; font-size: 20px; }
     .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
     .tab-btn { flex: 1; padding: 10px; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 8px; cursor: pointer; font-weight: bold; }
     .tab-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
@@ -20,8 +23,20 @@
   </style>
 </head>
 <body>
+  <div class="watermark-layer" aria-hidden="true">
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+  </div>
   <div class="card">
-    <h2>أهلًا بك في منصة مدارك</h2>
+    <div class="brand-hero">مدارك</div>
+    <h2>أهلًا بك في المنصة</h2>
 
     <div class="tabs">
       <button type="button" class="tab-btn active" id="tab-signup">إنشاء حساب</button>
@@ -117,4 +132,70 @@
 
       if (mode === "signup") {
         const full_name = document.getElementById("full_name").value.trim();
-        const role = document.
+        const role = document.getElementById("role").value;
+        const subject = role === "teacher" ? document.getElementById("subject").value.trim() : null;
+
+        if (!full_name) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "يرجى إدخال الاسم الكامل.";
+          btn.disabled = false;
+          return;
+        }
+        if (role === "teacher" && !subject) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "يرجى إدخال المادة الدراسية للمدرس.";
+          btn.disabled = false;
+          return;
+        }
+
+        const { data: authData, error: signUpError } = await supabaseClient.auth.signUp({ email, password });
+
+        if (signUpError) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "خطأ أثناء التسجيل: " + signUpError.message;
+          btn.disabled = false;
+          return;
+        }
+
+        const user = authData.user;
+        if (!user) {
+          msg.style.color = "#16a34a";
+          msg.textContent = "تم إرسال رابط تأكيد إلى بريدك الإلكتروني. فعّله ثم سجل دخولك.";
+          btn.disabled = false;
+          return;
+        }
+
+        const status = role === "teacher" ? "pending" : "approved";
+        const { error: profileError } = await supabaseClient.from("profiles").insert([{
+          id: user.id,
+          full_name,
+          email,
+          role,
+          subject,
+          status
+        }]);
+
+        if (profileError) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "تم إنشاء الحساب ولكن تعذر حفظ الملف الشخصي: " + profileError.message;
+          btn.disabled = false;
+          return;
+        }
+
+        await redirectByProfile(user.id);
+      } else {
+        const { data: loginData, error: loginError } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (loginError) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "بيانات الدخول غير صحيحة: " + loginError.message;
+          btn.disabled = false;
+          return;
+        }
+        await redirectByProfile(loginData.user.id);
+      }
+
+      btn.disabled = false;
+    });
+  </script>
+</body>
+</html>
