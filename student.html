@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صفحة الطالب - المدرسين والدورات</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 24px; }
+    .container { max-width: 920px; margin: 0 auto; }
+    .header { background: #fff; padding: 18px 22px; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .search-box { background: #fff; padding: 16px; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    .search-box input { width: 100%; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; box-sizing: border-box; }
+    .teacher-card { background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .subject-tag { display: inline-block; background: #dbeafe; color: #1e40af; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: bold; }
+    .course-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-top: 10px; }
+    .logout-btn { background: #dc2626; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2 style="margin:0;" id="student-welcome">أهلًا بك في المنصة</h2>
+      <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="search-input" placeholder="ابحث عن المادة المراد الدخول إليها أو اسم المدرس..." oninput="renderTeachers()" />
+    </div>
+
+    <div id="teachers-list">جاري تحميل المدرسين والدورات...</div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "ضع_رابط_المشروع_هنا";
+    const SUPABASE_ANON_KEY = "ضع_مفتاح_ANON_هنا";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let allTeachers = [];
+    let allCourses = [];
+
+    async function initStudent() {
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      if (!sessionData.session) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      const { data: me } = await supabaseClient
+        .from("profiles")
+        .select("full_name")
+        .eq("id", sessionData.session.user.id)
+        .single();
+
+      if (me) {
+        document.getElementById("student-welcome").textContent = `أهلًا يا ${me.full_name}`;
+      }
+
+      const { data: teachers } = await supabaseClient
+        .from("profiles")
+        .select("*")
+        .eq("role", "teacher")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false });
+
+      const { data: courses } = await supabaseClient
+        .from("courses")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      allTeachers = teachers || [];
+      allCourses = courses || [];
+      renderTeachers();
+    }
+
+    function renderTeachers() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const list = document.getElementById("teachers-list");
+
+      const filtered = allTeachers.filter(t => {
+        const subjectMatch = (t.subject || "").toLowerCase().includes(q);
+        const nameMatch = (t.full_name || "").toLowerCase().includes(q);
+        const teacherCourses = allCourses.filter(c => c.teacher_id === t.id);
+        const courseMatch = teacherCourses.some(c => (c.title || "").toLowerCase().includes(q));
+        return !q || subjectMatch || nameMatch || courseMatch;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = "<div class='teacher-card'>لا توجد نتائج مطابقة لبحثك حاليًا.</div>";
+        return;
+      }
+
+      list.innerHTML = filtered.map(t => {
+        const courses = allCourses.filter(c => c.teacher_id === t.id);
+        return `
+          <div class="teacher-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h3 style="margin:0;">أ/ ${t.full_name}</h3>
+              <span class="subject-tag">${t.subject || "مادة عامة"}</span>
+            </div>
+            <div style="margin-top:12px;">
+              <strong>الدورات والمواد المتاحة (${courses.length}):</strong>
+              ${courses.length ? courses.map(c => `
+                <div class="course-box">
+                  <div><strong>${c.title}</strong></div>
+                  <div style="font-size:14px;color:#4b5563;margin:4px 0;">${c.description || ""}</div>
+                  ${c.material_url ? `<a href="${c.material_url}" target="_blank">الدخول للمادة / الكورس</a>` : ""}
+                </div>
+              `).join("") : "<p style='color:#6b7280;font-size:14px;'>لم يضف المدرس دورات بعد.</p>"}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function logout() {
+      await supabaseClient.auth.signOut();
+      window.location.href = "index.html";
+    }
+
+    initStudent();
+  </script>
+</body>
+</html>
