@@ -1,1 +1,98 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>في انتظار موافقة الإدارة</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 24px; }
+    .box { max-width: 720px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+    .badge { display: inline-block; background: #fef3c7; color: #92400e; padding: 6px 14px; border-radius: 999px; font-weight: bold; font-size: 14px; }
+    .badge.rejected { background: #fee2e2; color: #991b1b; }
+    .policy-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 18px; margin: 18px 0; line-height: 1.8; }
+    .policy-box h3 { margin-top: 0; color: #1f2937; }
+    .actions { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+    button { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
+    .refresh-btn { background: #2563eb; color: #fff; }
+    .logout-btn { background: #dc2626; color: #fff; }
+    #live-status { font-size: 13px; color: #4b5563; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <span class="badge" id="status-badge">قيد المراجعة — في انتظار موافقة الأدمن</span>
+    <h2 id="welcome-title">أهلًا بك أيها المدرس</h2>
+    <p id="status-desc">حسابك قيد المراجعة حاليًا من قِبل إدارة المنصة. بمجرد اعتماد حسابك سيتم نقلك تلقائيًا إلى لوحة إضافة الكورسات والمواد التعليمية.</p>
+
+    <div class="policy-box">
+      <h3>سياسات المنصة، طريقة التعامل، ونسبة المنصة</h3>
+      <ul>
+        <li><strong>سياسات المحتوى:</strong> يجب أن تكون جميع الكورسات والمواد التعليمية المضافة أصلية، واضحة، ومناسبة للطلاب ومطابقة لنظام المنصة.</li>
+        <li><strong>طريقة التعامل:</strong> يُرجى الالتزام بالتواصل المهني والرد المنظم على استفسارات الطلاب والالتزام بمواعيد الدورات المعلنة.</li>
+        <li><strong>نسبة المنصة:</strong> نسبة المنصة هي <strong>20%</strong> من إجمالي اشتراكات الكورسات/المدفوعات التي تتم عبر المنصة، وتُحتسب تلقائيًا وفق التقارير المعتمدة (يمكنك تعديل هذه النسبة حسب اتفاقك).</li>
+      </ul>
+    </div>
+
+    <div class="actions">
+      <button class="refresh-btn" onclick="checkApprovalStatus()">تحقق الآن من الموافقة</button>
+      <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+    </div>
+    <div id="live-status">يتم التحقق تلقائيًا كل 5 ثوانٍ...</div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "ضع_رابط_المشروع_هنا";
+    const SUPABASE_ANON_KEY = "ضع_مفتاح_ANON_هنا";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function checkApprovalStatus() {
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      if (!sessionData.session) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      const userId = sessionData.session.user.id;
+      const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("full_name, role, status")
+        .eq("id", userId)
+        .single();
+
+      if (error || !data) {
+        document.getElementById("live-status").textContent = "تعذر التحقق من حالة الحساب حاليًا.";
+        return;
+      }
+
+      document.getElementById("welcome-title").textContent = `أهلًا بك يا ${data.full_name}`;
+
+      if (data.role === "student") {
+        window.location.href = "student.html";
+        return;
+      }
+
+      if (data.status === "approved") {
+        document.getElementById("live-status").textContent = "تمت الموافقة على حسابك! جاري نقلك إلى لوحة المدرس...";
+        window.location.href = "teacher-dashboard.html";
+      } else if (data.status === "rejected") {
+        const badge = document.getElementById("status-badge");
+        badge.textContent = "مرفوض — تواصل مع الإدارة";
+        badge.classList.add("rejected");
+        document.getElementById("status-desc").textContent = "نأسف، لم يتم اعتماد حسابك كمدرس حاليًا. يمكنك التواصل مع الإدارة لمراجعة الطلب.";
+      } else {
+        document.getElementById("live-status").textContent = "ما زال حسابك في انتظار موافقة الأدمن (يتم التحديث تلقائيًا)...";
+      }
+    }
+
+    async function logout() {
+      await supabaseClient.auth.signOut();
+      window.location.href = "index.html";
+    }
+
+    checkApprovalStatus();
+    setInterval(checkApprovalStatus, 5000);
+  </script>
+</body>
+</html>
