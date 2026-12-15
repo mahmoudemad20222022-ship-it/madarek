@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة المنصة | Mansati Admin</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    header { background: #1e293b; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header a { color: #93c5fd; text-decoration: none; }
+    main { max-width: 900px; margin: 32px auto; padding: 0 16px; }
+    .card { background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    input, textarea, button { width: 100%; padding: 10px; margin-top: 8px; margin-bottom: 14px; border-radius: 8px; border: 1px solid #cbd5e1; box-sizing: border-box; }
+    button { background: #2563eb; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>لوحة إدارة منصتي (Admin)</strong></div>
+    <a href="index.html">العودة للرئيسية</a>
+  </header>
+  <main>
+    <div class="card">
+      <h2>إضافة درس أو دورة جديدة</h2>
+      <form onsubmit="event.preventDefault(); alert('تم حفظ النموذج مبدئياً (اربطه بقاعدة بيانات للحفظ الفعلي).');">
+        <label>عنوان الدورة / الدرس</label>
+        <input type="text" placeholder="مثال: مقدمة في البرمجة" required />
+        <label>الوصف</label>
+        <textarea rows="4" placeholder="اكتب ملخصاً للدرس..."></textarea>
+        <button type="submit">حفظ</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>
