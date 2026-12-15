@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدارك | تسجيل الدخول</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#102947,#1768c4);
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+}
+.container{
+ width:100%;
+ max-width:430px;
+ background:white;
+ padding:28px;
+ border-radius:20px;
+ box-shadow:0 15px 45px #0003;
+}
+.logo{
+ text-align:center;
+ color:#1768c4;
+ font-size:32px;
+ font-weight:bold;
+ margin-bottom:8px;
+}
+.subtitle{
+ text-align:center;
+ color:#718096;
+ margin-bottom:25px;
+}
+h2{color:#183451;text-align:center}
+input,button{
+ width:100%;
+ padding:14px;
+ margin:9px 0;
+ border-radius:9px;
+ font-size:16px;
+}
+input{
+ border:1px solid #dce2eb;
+ outline:none;
+}
+input:focus{border-color:#1768c4}
+.roles{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+ margin:18px 0;
+}
+.role{
+ border:2px solid #e2e8f0;
+ padding:16px 8px;
+ border-radius:12px;
+ text-align:center;
+ cursor:pointer;
+ color:#40516a;
+}
+.role.active{
+ border-color:#1768c4;
+ background:#edf5ff;
+ color:#1768c4;
+ font-weight:bold;
+}
+.role span{display:block;font-size:27px;margin-bottom:8px}
+button{
+ border:0;
+ background:#1768c4;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.6}
+.message{
+ padding:12px;
+ border-radius:8px;
+ margin-top:12px;
+ display:none;
+ line-height:1.7;
+}
+.error{display:block;background:#ffe8e8;color:#a00}
+.success{display:block;background:#e4f8eb;color:#126638}
+.footer{
+ text-align:center;
+ color:#718096;
+ font-size:13px;
+ margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+ <div class="logo">مدارك</div>
+ <div class="subtitle">منصتك التعليمية لكل المراحل</div>
+
+ <h2>تسجيل الدخول</h2>
+
+ <div class="roles">
+  <div class="role active" data-role="student">
+   <span>🎓</span>
+   طالب
+  </div>
+  <div class="role" data-role="teacher">
+   <span>👨‍🏫</span>
+   مدرس
+  </div>
+ </div>
+
+ <input id="email" type="email" placeholder="البريد الإلكتروني">
+ <input id="password" type="password" placeholder="كلمة المرور">
+
+ <button id="loginBtn" type="button">دخول إلى مدارك</button>
+
+ <div id="message" class="message"></div>
+
+ <div class="footer">
+  منصة مدارك التعليمية © 2026
+ </div>
+</div>
+
+<script>
+const SUPABASE_URL =
+"https://cntkjbjnfgdctiqthutn.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_BGhDQmbSr0rTdRze-gsYfw_Ag59Drnj";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let selectedRole = "student";
+
+document.querySelectorAll(".role").forEach(role=>{
+ role.addEventListener("click",()=>{
+  document.querySelectorAll(".role").forEach(item=>{
+   item.classList.remove("active");
+  });
+
+  role.classList.add("active");
+  selectedRole = role.dataset.role;
+  $("message").className = "message";
+ });
+});
+
+function showMessage(text,type="error"){
+ $("message").textContent = text;
+ $("message").className = "message " + type;
+}
+
+async function login(){
+ const email = $("email").value.trim();
+ const password = $("password").value;
+
+ if(!email || !password){
+  showMessage("اكتب البريد الإلكتروني وكلمة المرور.");
+  return;
+ }
+
+ $("loginBtn").disabled = true;
+ $("loginBtn").textContent = "جاري تسجيل الدخول...";
+
+ try{
+  const {data,error} = await db.auth.signInWithPassword({
+   email,
+   password
+  });
+
+  if(error){
+   showMessage("بيانات الدخول غير صحيحة أو حدث خطأ: " + error.message);
+   return;
+  }
+
+  if(!data.user){
+   showMessage("تعذر تحديد الحساب.");
+   return;
+  }
+
+  const {data:profile,error:profileError} = await db
+   .from("profiles")
+   .select("id,email,full_name,role,status")
+   .eq("id",data.user.id)
+   .maybeSingle();
+
+  if(profileError || !profile){
+   await db.auth.signOut();
+   showMessage("لم يتم العثور على ملف الحساب. تواصل مع الإدارة.");
+   return;
+  }
+
+  if(profile.role !== selectedRole){
+   await db.auth.signOut();
+
+   showMessage(
+    selectedRole === "student"
+     ? "هذا الحساب ليس حساب طالب. اختر دخول المدرس إذا كان حسابك مدرساً."
+     : "هذا الحساب ليس حساب مدرس."
+   );
+   return;
+  }
+
+  if(selectedRole === "teacher"){
+   if(profile.status !== "approved"){
+    await db.auth.signOut();
+    showMessage("حساب المدرس ما زال بانتظار موافقة الإدارة أو لم يتم اعتماده.");
+    return;
+   }
+
+   location.href = "teacher.html";
+   return;
+  }
+
+  if(selectedRole === "student"){
+   if(profile.status === "rejected"){
+    await db.auth.signOut();
+    showMessage("حساب الطالب غير مفعل. تواصل مع الإدارة.");
+    return;
+   }
+
+   location.href = "index.html";
+   return;
+  }
+
+ }catch(error){
+  showMessage("حدث خطأ أثناء تسجيل الدخول: " + error.message);
+ }finally{
+  $("loginBtn").disabled = false;
+  $("loginBtn").textContent = "دخول إلى مدارك";
+ }
+}
+
+$("loginBtn").addEventListener("click",login);
+
+$("password").addEventListener("keydown",event=>{
+ if(event.key === "Enter") login();
+});
+</script>
+
+</body>
+</html>
