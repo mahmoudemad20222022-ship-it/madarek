@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>صفحة الأدمن</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 24px;
+      color: #111827;
+    }
+    .box {
+      max-width: 400px;
+      margin: 60px auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    .dashboard {
+      max-width: 800px;
+      margin: 24px auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      display: none;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 12px;
+      margin: 12px 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #0f766e;
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #115e59;
+    }
+    .logout {
+      background: #dc2626;
+      float: left;
+    }
+    .logout:hover {
+      background: #b91c1c;
+    }
+    .error {
+      color: #dc2626;
+      font-size: 14px;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="box" id="login-box">
+    <h2>دخول الأدمن</h2>
+    <p>أدخل كلمة السر للوصول إلى لوحة التحكم الخاصة بك.</p>
+    <input type="password" id="pass" placeholder="كلمة السر" />
+    <button onclick="enterAdmin()">دخول</button>
+    <div class="error" id="err"></div>
+  </div>
+
+  <div class="dashboard" id="dashboard">
+    <button class="logout" onclick="exitAdmin()">خروج</button>
+    <h2>أهلاً بك في لوحة الأدمن</h2>
+    <p>هذه الصفحة مخصصة لك لإدارة موقعك.</p>
+    <hr />
+    <!-- ضع هنا الأدوات أو الأزرار أو المحتوى الذي تريد إدارته -->
+    <div id="admin-tools">
+      <p>يمكننا هنا إضافة الأدوات التي تحتاجها (إدارة نصوص، روابط، ملاحظات، أو ربط بـ Supabase لاحقاً).</p>
+    </div>
+  </div>
+
+  <script>
+    const SECRET_PASS = "كلمة_السر_الخاصة_بك";
+
+    function enterAdmin() {
+      const val = document.getElementById("pass").value;
+      const err = document.getElementById("err");
+
+      if (val === SECRET_PASS) {
+        sessionStorage.setItem("admin_ok", "1");
+        showDashboard();
+      } else {
+        err.textContent = "كلمة السر غير صحيحة.";
+      }
+    }
+
+    function exitAdmin() {
+      sessionStorage.removeItem("admin_ok");
+      document.getElementById("pass").value = "";
+      document.getElementById("dashboard").style.display = "none";
+      document.getElementById("login-box").style.display = "block";
+    }
+
+    function showDashboard() {
+      document.getElementById("login-box").style.display = "none";
+      document.getElementById("dashboard").style.display = "block";
+    }
+
+    if (sessionStorage.getItem("admin_ok") === "1") {
+      showDashboard();
+    }
+  </script>
+</body>
+</html>
