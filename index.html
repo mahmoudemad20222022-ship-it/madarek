@@ -295,105 +295,58 @@
 
   <script>
     // إعداد التبويبات وحقول التسجيل
-    const tabSignup = document.getElementById("tab-signup");
-    const tabLogin = document.getElementById("tab-login");
-    const signupFields = document.getElementById("signup-fields");
-    const roleSelect = document.getElementById("role");
-    const subjectBox = document.getElementById("subject-box");
-    const submitBtn = document.getElementById("submit-btn");
-    const msgEl = document.getElementById("msg");
-    const authForm = document.getElementById("auth-form");
+<script>
+const tabSignup = document.getElementById("tab-signup");
+const tabLogin = document.getElementById("tab-login");
+const signupFields = document.getElementById("signup-fields");
+const roleSelect = document.getElementById("role");
+const subjectBox = document.getElementById("subject-box");
+const submitBtn = document.getElementById("submit-btn");
+const msgEl = document.getElementById("msg");
+const authForm = document.getElementById("auth-form");
 
-    let mode = "signup";
+let mode = "signup";
 
-    function setMode(newMode) {
-      mode = newMode;
-      msgEl.textContent = "";
-      msgEl.style.color = "#111827";
-      if (mode === "signup") {
-        tabSignup.classList.add("active");
-        tabLogin.classList.remove("active");
-        signupFields.style.display = "block";
-        submitBtn.textContent = "إنشاء حساب";
-      } else {
-        tabLogin.classList.add("active");
-        tabSignup.classList.remove("active");
-        signupFields.style.display = "none";
-        submitBtn.textContent = "تسجيل الدخول";
-      }
-    }
+function setMode(newMode) {
+  mode = newMode;
+  msgEl.textContent = "";
 
-    tabSignup.addEventListener("click", () => setMode("signup"));
-    tabLogin.addEventListener("click", () => setMode("login"));
+  tabSignup.classList.toggle("active", mode === "signup");
+  tabLogin.classList.toggle("active", mode === "login");
 
-    roleSelect.addEventListener("change", () => {
-      subjectBox.style.display = roleSelect.value === "teacher" ? "block" : "none";
-    });
+  signupFields.style.display =
+    mode === "signup" ? "block" : "none";
 
-    authForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
+  submitBtn.textContent =
+    mode === "signup" ? "إنشاء حساب" : "تسجيل الدخول";
+}
 
-      if (!email || !password) {
-        msgEl.style.color = "#dc2626";
-        msgEl.textContent = "يرجى إدخال البريد الإلكتروني وكلمة المرور.";
-        return;
-      }
+tabSignup.addEventListener("click", () => setMode("signup"));
+tabLogin.addEventListener("click", () => setMode("login"));
 
-      // يمكنك هنا ربط Supabase Auth أو معالجة النموذج حسب إعداد مشروعك
-      msgEl.style.color = "#0f766e";
-      msgEl.textContent = mode === "signup"
-        ? "تم استلام بيانات إنشاء الحساب."
-        : "تم استلام بيانات تسجيل الدخول.";
-    });
+roleSelect.addEventListener("change", () => {
+  subjectBox.style.display =
+    roleSelect.value === "teacher" ? "block" : "none";
+});
 
-    // لوحة الأدمن المخفية
-    (function () {
-      const QA_SECRET = "mahmoudemad30005102201112";
-      const NOTES_KEY = "madarek_admin_notes_v1";
+authForm.addEventListener("submit", (e) => {
+  e.preventDefault();
 
-      const modal = document.getElementById("quick-admin-modal");
-      const loginBox = document.getElementById("qa-login");
-      const panelBox = document.getElementById("qa-panel");
-      const errEl = document.getElementById("qa-err");
-      const passInput = document.getElementById("qa-pass");
-      const ownerBar = document.getElementById("owner-admin-bar");
-      const brandLogo = document.getElementById("brand-logo");
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
-      function isAuthed() {
-        return sessionStorage.getItem("madarek_admin_authed") === "1";
-      }
+  if (!email || !password) {
+    msgEl.style.color = "#dc2626";
+    msgEl.textContent = "يرجى إدخال البريد وكلمة المرور.";
+    return;
+  }
 
-      function syncView() {
-        if (isAuthed()) {
-          loginBox.style.display = "none";
-          panelBox.style.display = "block";
-          if (ownerBar) ownerBar.style.display = "block";
-          qaRenderNotes();
-          if (!document.getElementById("qa-sitemap-out").value) {
-            qaGenSitemap();
-          }
-        } else {
-          loginBox.style.display = "block";
-          panelBox.style.display = "none";
-        }
-      }
+  msgEl.style.color = "#0f766e";
+  msgEl.textContent =
+    "تم استلام البيانات. جاري تجهيز ربط الحساب.";
+});
 
-      window.qaOpen = function () {
-        errEl.textContent = "";
-        passInput.value = "";
-        modal.style.display = "flex";
-        syncView();
-        if (!isAuthed()) {
-          setTimeout(() => passInput.focus(), 50);
-        }
-      };
-
-      window.qaClose = function () {
-        modal.style.display = "none";
-      };
-
-      window.qaCheck = function () {
-        if (passInput.value === QA_SECRET) {
-          sessionStorage.setItem("madarek
+setMode("signup");
+</script>
+</body>
+</html>
