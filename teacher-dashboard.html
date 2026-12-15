@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم المدرس</title>
+  <title>مدارك - لوحة تحكم المدرس</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 24px; }
@@ -22,7 +22,7 @@
   <div class="container">
     <div class="card header">
       <div>
-        <h2 style="margin:0;" id="teacher-name">لوحة تحكم المدرس</h2>
+        <h2 style="margin:0;" id="teacher-name">مدارك — لوحة تحكم المدرس</h2>
         <span style="color:#2563eb;font-size:14px;" id="teacher-subject"></span>
       </div>
       <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
@@ -48,7 +48,7 @@
   <script>
     const SUPABASE_URL = "https://cntkjbjnfgdctiqthutn.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_BGhDQmbSr0rTdRze-gsYfw_Ag59Drnj";
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentTeacherId = null;
 
@@ -81,7 +81,7 @@
         return;
       }
 
-      document.getElementById("teacher-name").textContent = `أهلًا أ/ ${profile.full_name}`;
+      document.getElementById("teacher-name").textContent = `أهلًا أ/ ${profile.full_name} — منصة مدارك`;
       document.getElementById("teacher-subject").textContent = `التخصص: ${profile.subject || "عام"}`;
       loadMyCourses();
     }
