@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>صفحة الطالب - المدرسين والدورات</title>
+  <title>مدارك - صفحة الطالب</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 24px; }
@@ -20,7 +20,7 @@
 <body>
   <div class="container">
     <div class="header">
-      <h2 style="margin:0;" id="student-welcome">أهلًا بك في المنصة</h2>
+      <h2 style="margin:0;" id="student-welcome">أهلًا بك في منصة مدارك</h2>
       <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
     </div>
 
@@ -34,7 +34,7 @@
   <script>
     const SUPABASE_URL = "https://cntkjbjnfgdctiqthutn.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_BGhDQmbSr0rTdRze-gsYfw_Ag59Drnj";
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let allTeachers = [];
     let allCourses = [];
@@ -53,7 +53,7 @@
         .single();
 
       if (me) {
-        document.getElementById("student-welcome").textContent = `أهلًا يا ${me.full_name}`;
+        document.getElementById("student-welcome").textContent = `أهلًا يا ${me.full_name} في منصة مدارك`;
       }
 
       const { data: teachers } = await supabaseClient
