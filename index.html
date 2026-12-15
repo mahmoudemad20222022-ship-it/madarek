@@ -3,305 +3,90 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصتي | Mansati</title>
+  <title>الصفحة الرئيسية</title>
   <style>
-    :root {
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --success: #059669;
-      --danger: #dc2626;
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+      color: #222;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
-    header { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
-    .nav-container { max-width: 1100px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .brand { font-size: 22px; font-weight: 800; color: var(--primary); text-decoration: none; }
-    nav a { text-decoration: none; color: var(--text); font-weight: 600; margin-right: 18px; font-size: 15px; }
-    nav a:hover { color: var(--primary); }
-    .hero { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 64px 20px; text-align: center; }
-    .hero h1 { margin: 0 0 12px; font-size: 32px; }
-    .hero p { margin: 0 auto 24px; max-width: 620px; font-size: 17px; opacity: 0.95; }
-    .hero-btn { display: inline-block; background: #fff; color: var(--primary-dark); padding: 12px 26px; border-radius: 8px; font-weight: 700; text-decoration: none; }
-    .section { max-width: 1100px; margin: 0 auto; padding: 48px 20px; }
-    .section-title { font-size: 24px; margin: 0 0 8px; text-align: center; }
-    .section-sub { color: var(--muted); text-align: center; margin: 0 0 32px; font-size: 15px; }
-    .courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
-    .course-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); }
-    .badge { display: inline-block; background: #eff6ff; color: var(--primary); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 10px; width: fit-content; }
-    .course-card h3 { margin: 0 0 8px; font-size: 19px; }
-    .course-card p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
-    .price-row { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 14px; margin-top: auto; }
-    .price { font-size: 20px; font-weight: 800; color: var(--text); }
-    .btn { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .btn:hover { background: var(--primary-dark); }
-    .player-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
-    @media (max-width: 768px) { .player-layout { grid-template-columns: 1fr; } }
-    .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 10px; background: #0f172a; }
-    .video-wrapper iframe { position: absolute; top: 0; right: 0; width: 100%; height: 100%; border: 0; }
-    .lessons-list { display: flex; flex-direction: column; gap: 10px; }
-    .lesson-item { text-align: right; background: #f8fafc; border: 1px solid var(--border); padding: 12px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
-    .lesson-item.active { background: #eff6ff; border-color: var(--primary); color: var(--primary-dark); }
-    .checkout-card { background: var(--card); max-width: 520px; margin: 0 auto; padding: 28px 24px; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); }
-    .wallet-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 14px; margin-bottom: 20px; text-align: center; }
-    .wallet-box span { display: block; font-size: 13px; color: #1e40af; margin-bottom: 4px; }
-    .wallet-number { font-size: 21px; font-weight: 800; color: var(--primary-dark); letter-spacing: 1px; }
-    .copy-btn { margin-top: 8px; background: #dbeafe; color: #1e40af; border: none; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-    input, select { width: 100%; padding: 11px 12px; margin-bottom: 16px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; background: #fff; }
-    .submit-btn { width: 100%; padding: 13px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; }
-    .submit-btn:disabled { background: #93c5fd; cursor: not-allowed; }
-    .status-msg { margin-top: 14px; font-size: 14px; font-weight: 700; text-align: center; }
-    .success { color: var(--success); }
-    .error { color: var(--danger); }
-    footer { text-align: center; padding: 24px 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; background: var(--card); }
+    header {
+      background: #1e293b;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 0 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .card h3 {
+      margin-top: 0;
+      color: #0f172a;
+    }
+    .empty {
+      background: #fff;
+      padding: 24px;
+      border-radius: 10px;
+      text-align: center;
+      color: #64748b;
+    }
   </style>
 </head>
 <body>
-
   <header>
-    <div class="nav-container">
-      <a href="#" class="brand" id="site-brand">منصتي | Mansati</a>
-      <nav>
-        <a href="#courses">الكورسات</a>
-        <a href="#preview">الدروس</a>
-        <a href="#checkout">الاشتراك والدفع</a>
-      </nav>
-    </div>
+    <div><strong>موقعي</strong></div>
+    <a href="admin.html">لوحة الإدارة (Admin)</a>
   </header>
 
-  <section class="hero">
-    <h1 id="hero-title">تعلّم بخطوات عملية ومنظمة</h1>
-    <p id="hero-subtitle">شروحات مبسطة، تطبيقات عملية، ومتابعة مستمرة.</p>
-    <a href="#courses" class="hero-btn">استعرض الكورسات المتاحة</a>
-  </section>
+  <div class="container">
+    <h2>أحدث العناصر</h2>
+    <div id="itemsList" class="grid"></div>
+  </div>
 
-  <section id="courses" class="section">
-    <h2 class="section-title">الكورسات المتاحة</h2>
-    <p class="section-sub">اختر الكورس المناسب لك وانتقل مباشرة لتأكيد الاشتراك</p>
-    <div class="courses-grid" id="courses-container">
-      <p style="text-align:center; color:#64748b;">جاري تحميل الكورسات...</p>
-    </div>
-  </section>
+  <script>
+    const itemsList = document.getElementById("itemsList");
+    const items = JSON.parse(localStorage.getItem("site_items") || "[]");
 
-  <section id="preview" class="section">
-    <h2 class="section-title">الدروس المتاحة للمشاهدة</h2>
-    <p class="section-sub">اختر درساً من القائمة للمشاهدة</p>
-    <div class="player-layout">
-      <div>
-        <div class="video-wrapper">
-          <iframe id="lesson-player" src="" title="مشغل الدروس" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    if (items.length === 0) {
+      itemsList.innerHTML = '<div class="empty">لا توجد عناصر حالياً. أضف عناصر من صفحة Admin.</div>';
+    } else {
+      itemsList.innerHTML = items.map(item => `
+        <div class="card">
+          <h3>${escapeHTML(item.title)}</h3>
+          <p>${escapeHTML(item.description)}</p>
         </div>
-        <h3 id="current-lesson-title" style="margin: 14px 0 0;">جاري تحميل الدروس...</h3>
-      </div>
-      <div class="lessons-list" id="lessons-container"></div>
-    </div>
-  </section>
-
-  <section id="checkout" class="section">
-    <h2 class="section-title">تأكيد الاشتراك والدفع</h2>
-    <p class="section-sub">الدفع متاح عبر فودافون كاش، أورانج كاش، اتصالات كاش، ومحفظة WE</p>
-
-    <div class="checkout-card">
-      <div class="wallet-box">
-        <span>حوّل قيمة الكورس إلى رقم المحفظة التالي:</span>
-        <div class="wallet-number" id="target-wallet">01141520852</div>
-        <button type="button" class="copy-btn" id="copy-wallet-btn">نسخ الرقم</button>
-      </div>
-
-      <form id="wallet-form">
-        <label for="student-name">اسم الطالب بالكامل</label>
-        <input type="text" id="student-name" placeholder="مثال: أحمد محمد" required />
-
-        <label for="sender-wallet">رقم المحفظة المحوِّل منها</label>
-        <input type="tel" id="sender-wallet" placeholder="010xxxxxxxx" required />
-
-        <label for="course-title">الكورس المطلوب</label>
-        <select id="course-title" required></select>
-
-        <button type="submit" class="submit-btn" id="submit-btn">تأكيد الطلب وحفظ البيانات</button>
-      </form>
-
-      <div id="status-msg" class="status-msg"></div>
-    </div>
-  </section>
-
-  <footer>
-    جميع الحقوق محفوظة &copy; <span id="footer-brand">منصتي</span>
-  </footer>
-
-  <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-    const SUPABASE_URL = "https://cntkjbjnfgdctiqthutn.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_BGhDQmbSr0rTdRze-gsYfw_Ag59Drnj";
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    let currentWallet = "01141520852";
-    let currentWhatsapp = "201281896861";
-
-    function toYoutubeEmbed(url) {
-      if (!url) return "";
-      if (url.includes("youtube.com/embed/")) return url;
-      const match = url.match(/(?:v=|youtu\.be\/|shorts\/)([a-zA-Z0-9_-]{11})/);
-      return match ? `https://www.youtube.com/embed/${match[1]}` : url;
+      `).join("");
     }
 
-    async function loadPlatformData() {
-      const { data: settings } = await supabase.from("site_settings").select("*").eq("id", 1).single();
-      if (settings) {
-        document.title = settings.site_name;
-        document.getElementById("site-brand").textContent = settings.site_name;
-        document.getElementById("footer-brand").textContent = settings.site_name;
-        document.getElementById("hero-title").textContent = settings.hero_title;
-        document.getElementById("hero-subtitle").textContent = settings.hero_subtitle;
-        currentWallet = settings.wallet_number;
-        currentWhatsapp = settings.whatsapp_number;
-        document.getElementById("target-wallet").textContent = currentWallet;
-      }
-
-      const { data: courses } = await supabase
-        .from("platform_courses")
-        .select("*")
-        .eq("is_active", true)
-        .order("id", { ascending: true });
-
-      const coursesContainer = document.getElementById("courses-container");
-      const courseSelect = document.getElementById("course-title");
-      coursesContainer.innerHTML = "";
-      courseSelect.innerHTML = "";
-
-      if (courses && courses.length > 0) {
-        courses.forEach((c) => {
-          const labelText = `${c.title} - ${c.price_egp} جنيه`;
-
-          const card = document.createElement("article");
-          card.className = "course-card";
-          card.innerHTML = `
-            <div>
-              <span class="badge">${c.badge || "كورس"}</span>
-              <h3>${c.title}</h3>
-              <p>${c.description || ""}</p>
-            </div>
-            <div class="price-row">
-              <span class="price">${c.price_egp} جنيه</span>
-              <button type="button" class="btn">اشترك الآن</button>
-            </div>
-          `;
-          card.querySelector("button").addEventListener("click", () => {
-            courseSelect.value = labelText;
-            document.getElementById("checkout").scrollIntoView({ behavior: "smooth" });
-          });
-          coursesContainer.appendChild(card);
-
-          const opt = document.createElement("option");
-          opt.value = labelText;
-          opt.textContent = labelText;
-          courseSelect.appendChild(opt);
-        });
-      } else {
-        coursesContainer.innerHTML = "<p style='text-align:center;'>لا توجد كورسات مضافة حالياً.</p>";
-      }
-
-      const { data: lessons } = await supabase
-        .from("platform_lessons")
-        .select("*")
-        .order("sort_order", { ascending: true });
-
-      const lessonsContainer = document.getElementById("lessons-container");
-      const player = document.getElementById("lesson-player");
-      const lessonTitle = document.getElementById("current-lesson-title");
-      lessonsContainer.innerHTML = "";
-
-      if (lessons && lessons.length > 0) {
-        lessons.forEach((lesson, index) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "lesson-item" + (index === 0 ? " active" : "");
-          btn.textContent = lesson.title;
-          btn.addEventListener("click", () => {
-            document.querySelectorAll(".lesson-item").forEach((el) => el.classList.remove("active"));
-            btn.classList.add("active");
-            player.src = toYoutubeEmbed(lesson.youtube_url);
-            lessonTitle.textContent = lesson.title;
-          });
-          lessonsContainer.appendChild(btn);
-
-          if (index === 0) {
-            player.src = toYoutubeEmbed(lesson.youtube_url);
-            lessonTitle.textContent = lesson.title;
-          }
-        });
-      } else {
-        lessonTitle.textContent = "لا توجد دروس مضافة حالياً.";
-      }
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
-
-    loadPlatformData();
-
-    const copyBtn = document.getElementById("copy-wallet-btn");
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(currentWallet);
-        copyBtn.textContent = "تم النسخ ✓";
-        setTimeout(() => { copyBtn.textContent = "نسخ الرقم"; }, 2000);
-      } catch {
-        copyBtn.textContent = currentWallet;
-      }
-    });
-
-    const form = document.getElementById("wallet-form");
-    const statusMsg = document.getElementById("status-msg");
-    const submitBtn = document.getElementById("submit-btn");
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      submitBtn.disabled = true;
-      statusMsg.className = "status-msg";
-      statusMsg.textContent = "جاري تسجيل طلبك...";
-
-      const student_name = document.getElementById("student-name").value.trim();
-      const sender_wallet = document.getElementById("sender-wallet").value.trim();
-      const course_title = document.getElementById("course-title").value.trim();
-
-      const { error } = await supabase.from("wallet_orders").insert([
-        {
-          student_name,
-          sender_wallet,
-          course_title,
-          target_wallet: currentWallet,
-          status: "pending"
-        }
-      ]);
-
-      submitBtn.disabled = false;
-
-      if (error) {
-        statusMsg.className = "status-msg error";
-        statusMsg.textContent = "تعذر حفظ الطلب حالياً. حاول مرة أخرى.";
-        return;
-      }
-
-      statusMsg.className = "status-msg success";
-      statusMsg.textContent = "تم تسجيل طلبك بنجاح! سنراجع التحويل ونفعّل اشتراكك قريباً.";
-      form.reset();
-
-      if (currentWhatsapp) {
-        const text =
-          `مرحباً، سجلت طلب اشتراك جديد في المنصة:\n` +
-          `- الاسم: ${student_name}\n` +
-          `- الكورس: ${course_title}\n` +
-          `- المحفظة المحوَّل منها: ${sender_wallet}\n` +
-          `- المحفظة المستلمة: ${currentWallet}\n` +
-          `(سأرفق صورة إيصال التحويل الآن)`;
-        window.open(`https://wa.me/${currentWhatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-      }
-    });
   </script>
 </body>
 </html>
