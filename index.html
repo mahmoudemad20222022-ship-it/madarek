@@ -3,341 +3,180 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصتي - Mansati | منصة تعليمية</title>
+  <title>منصتي - التسجيل والدخول</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body {
-      font-family: Tahoma, Arial, sans-serif;
-      background: #f1f5f9;
-      margin: 0;
-      padding: 0;
-      color: #0f172a;
-      line-height: 1.55;
-    }
-    header {
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    header a {
-      color: #38bdf8;
-      text-decoration: none;
-      font-weight: bold;
-      font-size: 14px;
-    }
-    .container {
-      max-width: 920px;
-      margin: 16px auto;
-      padding: 0 14px;
-    }
-    /* صندوق التسجيل المضغوط */
-    .compact-reg {
-      background: #fff;
-      padding: 14px 16px;
-      border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
-      margin-bottom: 18px;
-    }
-    .reg-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .reg-top h1 {
-      margin: 0;
-      font-size: 17px;
-    }
-    .role-switch {
-      display: flex;
-      gap: 8px;
-    }
-    .role-btn {
-      padding: 7px 14px;
-      font-size: 13px;
-      font-weight: bold;
-      border-radius: 8px;
-      border: 1.5px solid #cbd5e1;
-      background: #fff;
-      color: #0f172a;
-      cursor: pointer;
-    }
-    .role-btn.active.student {
-      background: #0284c7;
-      border-color: #0284c7;
-      color: #fff;
-    }
-    .role-btn.active.teacher {
-      background: #059669;
-      border-color: #059669;
-      color: #fff;
-    }
-    .reg-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 8px;
-      align-items: center;
-    }
-    .reg-grid input {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      font-family: inherit;
-      font-size: 13.5px;
-    }
-    .submit-btn {
-      padding: 9px 16px;
-      font-size: 13.5px;
-      font-weight: bold;
-      border: none;
-      border-radius: 7px;
-      color: #fff;
-      background: #0284c7;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .submit-btn.teacher-mode {
-      background: #059669;
-    }
-    .msg {
-      margin-top: 8px;
-      padding: 8px 12px;
-      border-radius: 7px;
-      display: none;
-      font-size: 13px;
-      font-weight: bold;
-    }
-    .msg.ok {
-      display: block;
-      background: #dcfce7;
-      color: #166534;
-    }
-    .msg.err {
-      display: block;
-      background: #fee2e2;
-      color: #991b1b;
-    }
-    /* واجهة الصورة والنبذة الثلاثية */
-    .hero-card {
-      background: #fff;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
-    }
-    .hero-img {
-      width: 100%;
-      max-height: 340px;
-      object-fit: cover;
-      display: block;
-      background: #e2e8f0;
-    }
-    .hero-body {
-      padding: 20px;
-    }
-    .hero-body h2 {
-      margin: 0 0 6px;
-      font-size: 21px;
-    }
-    .hero-body p.intro {
-      margin: 0 0 16px;
-      color: #475569;
-      font-size: 14.5px;
-    }
-    .pillars {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-    }
-    .pillar {
-      border-radius: 10px;
-      padding: 14px;
-      border: 1px solid #e2e8f0;
-      background: #f8fafc;
-    }
-    .pillar.teacher-box { border-top: 4px solid #059669; }
-    .pillar.student-box { border-top: 4px solid #0284c7; }
-    .pillar.science-box { border-top: 4px solid #7c3aed; }
-    .pillar h3 {
-      margin: 0 0 6px;
-      font-size: 16px;
-    }
-    .pillar.teacher-box h3 { color: #065f46; }
-    .pillar.student-box h3 { color: #0369a1; }
-    .pillar.science-box h3 { color: #5b21b6; }
-    .pillar p {
-      margin: 0;
-      font-size: 13.5px;
-      color: #334155;
-    }
+    body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    .card { background: #fff; width: 100%; max-width: 420px; padding: 24px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+    h2 { margin: 0 0 16px; text-align: center; color: #111827; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tab-btn { flex: 1; padding: 10px; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    .tab-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    label { display: block; margin-bottom: 6px; font-size: 14px; color: #374151; }
+    input, select { width: 100%; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
+    .submit-btn { width: 100%; padding: 12px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: bold; }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    #msg { margin-top: 12px; text-align: center; font-size: 14px; }
   </style>
 </head>
 <body>
-  <header>
-    <div><strong>منصتي (Mansati)</strong></div>
-    <a href="admin.html">لوحة الإدارة (Admin)</a>
-  </header>
+  <div class="card">
+    <h2>أهلًا بك في المنصة</h2>
 
-  <div class="container">
-    <!-- قسم تسجيل مضغوط وصغير المساحة -->
-    <section class="compact-reg">
-      <div class="reg-top">
-        <h1 id="formTitle">تسجيل سريع كطالب</h1>
-        <div class="role-switch">
-          <button type="button" id="btnStudent" class="role-btn active student" onclick="setRole('student')">طالب</button>
-          <button type="button" id="btnTeacher" class="role-btn teacher" onclick="setRole('teacher')">معلم</button>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tab-signup" onclick="switchMode('signup')">إنشاء حساب</button>
+      <button type="button" class="tab-btn" id="tab-login" onclick="switchMode('login')">تسجيل الدخول</button>
+    </div>
+
+    <form id="auth-form">
+      <div id="signup-fields">
+        <label>الاسم الكامل</label>
+        <input type="text" id="full_name" placeholder="اكتب اسمك الكامل" />
+
+        <label>نوع الحساب</label>
+        <select id="role" onchange="toggleSubject()">
+          <option value="student">طالب</option>
+          <option value="teacher">مدرس</option>
+        </select>
+
+        <div id="subject-box" style="display: none;">
+          <label>المادة الدراسية / التخصص</label>
+          <input type="text" id="subject" placeholder="مثال: الرياضيات، الفيزياء، اللغة الإنجليزية" />
         </div>
       </div>
 
-      <form id="regForm">
-        <div class="reg-grid">
-          <input type="text" id="fullName" required placeholder="الاسم الكامل" />
-          <input type="text" id="contact" required placeholder="الهاتف أو البريد الإلكتروني" />
-          <input type="text" id="grade" placeholder="الصف / المرحلة الدراسية" />
-          <input type="text" id="subject" placeholder="التخصص / المادة" style="display:none;" />
-          <input type="text" id="experience" placeholder="سنوات الخبرة" style="display:none;" />
-          <button type="submit" id="submitBtn" class="submit-btn">تسجيل كطالب</button>
-        </div>
-        <div id="statusMsg" class="msg"></div>
-      </form>
-    </section>
+      <label>البريد الإلكتروني</label>
+      <input type="email" id="email" placeholder="example@mail.com" required />
 
-    <!-- واجهة الصورة والنبذة المقسّمة لـ 3 أجزاء -->
-    <section class="hero-card">
-      <img
-        id="heroImg"
-        class="hero-img"
-        src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80"
-        alt="صورة تعريفية لمنصة منصتي التعليمية"
-      />
-      <div class="hero-body">
-        <h2>عن منصة منصتي (Mansati)</h2>
-        <p class="intro">مساحة تعليمية تجمع بين رسالة العلم، وخبرة المعلم، وطموح الطالب في مكان واحد.</p>
+      <label>كلمة المرور</label>
+      <input type="password" id="password" placeholder="6 أحرف أو أكثر" required />
 
-        <div class="pillars">
-          <div class="pillar teacher-box">
-            <h3>للمعلم</h3>
-            <p>
-              مساحة تتيح للمعلم مشاركة خبرته وشرحه بأسلوب واضح ومنظم، والوصول إلى طلاب مهتمين بالتعلم والتطور المستمر.
-            </p>
-          </div>
+      <button type="submit" class="submit-btn" id="submit-btn">إنشاء الحساب</button>
+    </form>
 
-          <div class="pillar student-box">
-            <h3>للطالب</h3>
-            <p>
-              بيئة تساعد الطالب على الفهم خطوة بخطوة، وبناء أساس قوي، والتواصل مع معلمين يوجهونه نحو التفوق وتحقيق أهدافه.
-            </p>
-          </div>
-
-          <div class="pillar science-box">
-            <h3>للعلم</h3>
-            <p>
-              لأن العلم نور يفتح الآفاق ويرتقي بالعقول، جعلنا هدفنا نشر المعرفة وتبسيطها وتوفير طريق سهل لكل باحث عنها.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+    <div id="msg"></div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  <script>
+    const SUPABASE_URL = "ضع_رابط_المشروع_هنا";
+    const SUPABASE_ANON_KEY = "ضع_مفتاح_ANON_هنا";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // ضع بيانات مشروعك من Firebase هنا
-    const firebaseConfig = {
-      apiKey: "PUT_YOUR_API_KEY",
-      authDomain: "PUT_YOUR_AUTH_DOMAIN",
-      projectId: "PUT_YOUR_PROJECT_ID",
-      storageBucket: "PUT_YOUR_STORAGE_BUCKET",
-      messagingSenderId: "PUT_YOUR_MESSAGING_SENDER_ID",
-      appId: "PUT_YOUR_APP_ID"
-    };
+    let mode = "signup";
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    function switchMode(newMode) {
+      mode = newMode;
+      document.getElementById("tab-signup").classList.toggle("active", mode === "signup");
+      document.getElementById("tab-login").classList.toggle("active", mode === "login");
+      document.getElementById("signup-fields").style.display = mode === "signup" ? "block" : "none";
+      document.getElementById("submit-btn").textContent = mode === "signup" ? "إنشاء الحساب" : "دخول";
+      document.getElementById("msg").textContent = "";
+    }
 
-    let currentRole = "student";
+    function toggleSubject() {
+      const role = document.getElementById("role").value;
+      document.getElementById("subject-box").style.display = role === "teacher" ? "block" : "none";
+    }
 
-    window.setRole = function(role) {
-      currentRole = role;
-      const btnStudent = document.getElementById("btnStudent");
-      const btnTeacher = document.getElementById("btnTeacher");
-      const gradeInput = document.getElementById("grade");
-      const subjectInput = document.getElementById("subject");
-      const experienceInput = document.getElementById("experience");
-      const formTitle = document.getElementById("formTitle");
-      const submitBtn = document.getElementById("submitBtn");
+    async function redirectByProfile(userId) {
+      const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("role, status")
+        .eq("id", userId)
+        .single();
 
-      if (role === "student") {
-        btnStudent.className = "role-btn active student";
-        btnTeacher.className = "role-btn teacher";
-        gradeInput.style.display = "block";
-        subjectInput.style.display = "none";
-        experienceInput.style.display = "none";
-        formTitle.textContent = "تسجيل سريع كطالب";
-        submitBtn.textContent = "تسجيل كطالب";
-        submitBtn.className = "submit-btn";
-      } else {
-        btnStudent.className = "role-btn student";
-        btnTeacher.className = "role-btn active teacher";
-        gradeInput.style.display = "none";
-        subjectInput.style.display = "block";
-        experienceInput.style.display = "block";
-        formTitle.textContent = "تسجيل سريع كمعلم";
-        submitBtn.textContent = "تسجيل كمعلم";
-        submitBtn.className = "submit-btn teacher-mode";
+      if (error || !data) {
+        document.getElementById("msg").innerHTML = "<span style='color:#dc2626'>تعذر قراءة بيانات الحساب.</span>";
+        return;
       }
-    };
 
-    const form = document.getElementById("regForm");
-    const statusMsg = document.getElementById("statusMsg");
-    const submitBtn = document.getElementById("submitBtn");
+      if (data.role === "student") {
+        window.location.href = "student.html";
+      } else if (data.role === "teacher") {
+        if (data.status === "approved") {
+          window.location.href = "teacher-dashboard.html";
+        } else {
+          window.location.href = "teacher-pending.html";
+        }
+      }
+    }
 
-    form.addEventListener("submit", async function(e) {
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = document.getElementById("submit-btn");
+      const msg = document.getElementById("msg");
+      btn.disabled = true;
+      msg.style.color = "#374151";
+      msg.textContent = "جاري المعالجة...";
 
-      const fullName = document.getElementById("fullName").value.trim();
-      const contact = document.getElementById("contact").value.trim();
-      const grade = document.getElementById("grade").value.trim();
-      const subject = document.getElementById("subject").value.trim();
-      const experience = document.getElementById("experience").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
 
-      if (!fullName || !contact) return;
+      if (mode === "signup") {
+        const full_name = document.getElementById("full_name").value.trim();
+        const role = document.getElementById("role").value;
+        const subject = role === "teacher" ? document.getElementById("subject").value.trim() : null;
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = "جاري الإرسال...";
+        if (!full_name) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "يرجى إدخال الاسم الكامل.";
+          btn.disabled = false;
+          return;
+        }
+        if (role === "teacher" && !subject) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "يرجى إدخال المادة الدراسية للمدرس.";
+          btn.disabled = false;
+          return;
+        }
 
-      try {
-        await addDoc(collection(db, "registrations"), {
-          role: currentRole,
-          fullName,
-          contact,
-          grade: currentRole === "student" ? grade : "",
-          subject: currentRole === "teacher" ? subject : "",
-          experience: currentRole === "teacher" ? experience : "",
-          createdAt: serverTimestamp()
-        });
+        const { data: authData, error: signUpError } = await supabaseClient.auth.signUp({ email, password });
 
-        form.reset();
-        statusMsg.className = "msg ok";
-        statusMsg.textContent = currentRole === "teacher"
-          ? "تم تسجيل حسابك كمعلم بنجاح!"
-          : "تم تسجيل حسابك كطالب بنجاح!";
-      } catch (err) {
-        statusMsg.className = "msg err";
-        statusMsg.textContent = "حدث خطأ أثناء الحفظ. تأكد من إعدادات Firebase.";
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = currentRole === "teacher" ? "تسجيل كمعلم" : "تسجيل كطالب";
+        if (signUpError) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "خطأ أثناء التسجيل: " + signUpError.message;
+          btn.disabled = false;
+          return;
+        }
+
+        const user = authData.user;
+        if (!user) {
+          msg.style.color = "#16a34a";
+          msg.textContent = "تم إرسال رابط تأكيد إلى بريدك الإلكتروني. فعّله ثم سجل دخولك.";
+          btn.disabled = false;
+          return;
+        }
+
+        const status = role === "teacher" ? "pending" : "approved";
+        const { error: profileError } = await supabaseClient.from("profiles").insert([{
+          id: user.id,
+          full_name,
+          email,
+          role,
+          subject,
+          status
+        }]);
+
+        if (profileError) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "تم إنشاء الحساب ولكن تعذر حفظ الملف الشخصي: " + profileError.message;
+          btn.disabled = false;
+          return;
+        }
+
+        await redirectByProfile(user.id);
+      } else {
+        const { data: loginData, error: loginError } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (loginError) {
+          msg.style.color = "#dc2626";
+          msg.textContent = "بيانات الدخول غير صحيحة: " + loginError.message;
+          btn.disabled = false;
+          return;
+        }
+        await redirectByProfile(loginData.user.id);
       }
+
+      btn.disabled = false;
     });
   </script>
 </body>
