@@ -3,169 +3,88 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة الإدارة - Mansati Admin</title>
+  <title>لوحة تحكم الأدمن - إدارة المدرسين</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body {
-      font-family: Tahoma, Arial, sans-serif;
-      background: #f1f5f9;
-      margin: 0;
-      padding: 0;
-      color: #0f172a;
-    }
-    header {
-      background: #0f172a;
-      color: #fff;
-      padding: 16px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    header a {
-      color: #38bdf8;
-      text-decoration: none;
-      font-weight: bold;
-    }
-    .container {
-      max-width: 860px;
-      margin: 28px auto;
-      padding: 0 16px;
-    }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .stat-card {
-      background: #fff;
-      padding: 16px;
-      border-radius: 10px;
-      text-align: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-    .stat-num {
-      font-size: 24px;
-      font-weight: bold;
-      color: #0284c7;
-    }
-    .card {
-      background: #fff;
-      padding: 18px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      margin-bottom: 14px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: bold;
-    }
-    .b-teacher { background: #d1fae5; color: #065f46; }
-    .b-student { background: #e0f2fe; color: #0369a1; }
-    .del-btn {
-      background: #dc2626;
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
-      margin-top: 10px;
-    }
+    body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 24px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    .card { background: #fff; padding: 22px; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); margin-bottom: 18px; }
+    .teacher-row { border: 1px solid #e5e7eb; padding: 14px; border-radius: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .pending { background: #fef3c7; color: #92400e; }
+    .approved { background: #dcfce7; color: #166534; }
+    .rejected { background: #fee2e2; color: #991b1b; }
+    button { padding: 8px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; }
+    .btn-approve { background: #16a34a; color: #fff; }
+    .btn-reject { background: #dc2626; color: #fff; }
   </style>
 </head>
 <body>
-  <header>
-    <div><strong>لوحة الإدارة (Mansati)</strong></div>
-    <a href="index.html">العودة لصفحة التسجيل</a>
-  </header>
-
   <div class="container">
-    <div class="stats">
-      <div class="stat-card">
-        <div>إجمالي المسجلين</div>
-        <div id="totalCount" class="stat-num">0</div>
-      </div>
-      <div class="stat-card">
-        <div>المعلمون</div>
-        <div id="teacherCount" class="stat-num" style="color:#059669;">0</div>
-      </div>
-      <div class="stat-card">
-        <div>الطلاب</div>
-        <div id="studentCount" class="stat-num">0</div>
-      </div>
+    <div class="card">
+      <h2 style="margin:0;">لوحة تحكم الأدمن — طلبات المدرسين</h2>
+      <p style="color:#4b5563;margin:6px 0 0;">اعتماد أو رفض حسابات المدرسين المسجلين في المنصة.</p>
     </div>
 
-    <h2>المسجلون في المنصة</h2>
-    <div id="adminList">جاري تحميل البيانات...</div>
+    <div class="card">
+      <div id="teachers-admin-list">جاري تحميل قائمة المدرسين...</div>
+    </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, onSnapshot, query, orderBy, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  <script>
+    const SUPABASE_URL = "https://cntkjbjnfgdctiqthutn.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_BGhDQmbSr0rTdRze-gsYfw_Ag59Drnj";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // ضع نفس بيانات مشروعك من Firebase هنا
-    const firebaseConfig = {
-      apiKey: "PUT_YOUR_API_KEY",
-      authDomain: "PUT_YOUR_AUTH_DOMAIN",
-      projectId: "PUT_YOUR_PROJECT_ID",
-      storageBucket: "PUT_YOUR_STORAGE_BUCKET",
-      messagingSenderId: "PUT_YOUR_MESSAGING_SENDER_ID",
-      appId: "PUT_YOUR_APP_ID"
-    };
+    async function loadTeachers() {
+      const { data: teachers, error } = await supabaseClient
+        .from("profiles")
+        .select("*")
+        .eq("role", "teacher")
+        .order("created_at", { ascending: false });
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const container = document.getElementById("adminList");
-
-    window.deleteUser = async function(id) {
-      await deleteDoc(doc(db, "registrations", id));
-    };
-
-    const q = query(collection(db, "registrations"), orderBy("createdAt", "desc"));
-
-    onSnapshot(q, (snapshot) => {
-      const list = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      const teachers = list.filter(u => u.role === "teacher").length;
-      const students = list.filter(u => u.role === "student").length;
-
-      document.getElementById("totalCount").textContent = list.length;
-      document.getElementById("teacherCount").textContent = teachers;
-      document.getElementById("studentCount").textContent = students;
-
-      if (list.length === 0) {
-        container.innerHTML = '<div class="card">لا يوجد معلمون أو طلاب مسجلون حالياً.</div>';
+      const container = document.getElementById("teachers-admin-list");
+      if (error) {
+        container.innerHTML = "<p style='color:#dc2626;'>تعذر تحميل البيانات: " + error.message + "</p>";
         return;
       }
 
-      container.innerHTML = list.map(u => {
-        const isT = u.role === "teacher";
-        return `
-          <div class="card">
-            <span class="badge ${isT ? "b-teacher" : "b-student"}">${isT ? "معلم" : "طالب"}</span>
-            <h3 style="margin:8px 0;">${esc(u.fullName || "")}</h3>
-            <p style="margin:4px 0;"><strong>التواصل:</strong> ${esc(u.contact || "")}</p>
-            ${isT
-              ? `<p style="margin:4px 0;"><strong>التخصص:</strong> ${esc(u.subject || "-")} | <strong>الخبرة:</strong> ${esc(u.experience || "-")}</p>`
-              : `<p style="margin:4px 0;"><strong>المرحلة الدراسية:</strong> ${esc(u.grade || "-")}</p>`
-            }
-            <button class="del-btn" onclick="deleteUser('${u.id}')">حذف الحساب</button>
-          </div>
-        `;
-      }).join("");
-    }, () => {
-      container.innerHTML = '<div class="card">تعذر قراءة البيانات. تأكد من إعدادات Firestore.</div>';
-    });
+      if (!teachers || !teachers.length) {
+        container.innerHTML = "<p style='color:#6b7280;'>لا يوجد مدرسون مسجلون حاليًا.</p>";
+        return;
+      }
 
-    function esc(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      container.innerHTML = teachers.map(t => `
+        <div class="teacher-row">
+          <div>
+            <strong>أ/ ${t.full_name}</strong> — <span style="color:#2563eb;">${t.subject || "غير محدد"}</span>
+            <div style="font-size:13px;color:#6b7280;margin-top:4px;">${t.email || ""}</div>
+            <div style="margin-top:6px;">
+              <span class="badge ${t.status}">${t.status === 'approved' ? 'معتمد' : t.status === 'rejected' ? 'مرفوض' : 'قيد الانتظار'}</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-approve" onclick="updateStatus('${t.id}', 'approved')">موافقة</button>
+            <button class="btn-reject" onclick="updateStatus('${t.id}', 'rejected')">رفض</button>
+          </div>
+        </div>
+      `).join("");
     }
+
+    async function updateStatus(teacherId, newStatus) {
+      const { error } = await supabaseClient
+        .from("profiles")
+        .update({ status: newStatus })
+        .eq("id", teacherId);
+
+      if (error) {
+        alert("حدث خطأ: " + error.message);
+        return;
+      }
+      loadTeachers();
+    }
+
+    loadTeachers();
   </script>
 </body>
 </html>
