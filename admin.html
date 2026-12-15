@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إدارة منصة مدارك</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f5f9;color:#202b40;font-family:Arial,sans-serif}
@@ -16,6 +17,7 @@ header h2{margin:0}
 input,button,select{font:inherit}
 input{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
 button{border:0;border-radius:8px;padding:11px 17px;cursor:pointer;font-weight:bold}
+button:disabled{opacity:.6;cursor:not-allowed}
 .primary{background:#1768c4;color:white;width:100%}
 .approve{background:#16834b;color:white}
 .reject{background:#c73535;color:white}
@@ -29,7 +31,7 @@ button{border:0;border-radius:8px;padding:11px 17px;cursor:pointer;font-weight:b
 .actions{display:flex;gap:9px;margin-top:12px}
 .actions button{flex:1}
 .hidden{display:none}
-#message{padding:10px;margin:10px 0;border-radius:8px}
+#loginMessage,#dashboardMessage{padding:10px;margin:10px 0;border-radius:8px}
 .error{background:#ffe8e8;color:#a00}
 .success{background:#e4f8eb;color:#126638}
 @media(max-width:550px){
@@ -38,6 +40,7 @@ button{border:0;border-radius:8px;padding:11px 17px;cursor:pointer;font-weight:b
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -50,8 +53,10 @@ button{border:0;border-radius:8px;padding:11px 17px;cursor:pointer;font-weight:b
 <section id="loginBox" class="card">
 <h2>تسجيل دخول الأدمن</h2>
 <p class="muted">سجل دخولك بحساب الإدارة المعتمد.</p>
+
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="password" type="password" placeholder="كلمة المرور">
+
 <button class="primary" id="loginBtn">تسجيل الدخول</button>
 <div id="loginMessage"></div>
 </section>
@@ -75,12 +80,14 @@ button{border:0;border-radius:8px;padding:11px 17px;cursor:pointer;font-weight:b
 
 <div class="card">
 <h3>إدارة الكورسات</h3>
+
 <select id="filter">
 <option value="pending">بانتظار الموافقة</option>
 <option value="approved">المعتمدة</option>
 <option value="rejected">المرفوضة</option>
 <option value="all">كل الكورسات</option>
 </select>
+
 <div id="coursesList">جاري تحميل الكورسات...</div>
 </div>
 
@@ -90,10 +97,11 @@ button{border:0;border-radius:8px;padding:11px 17px;cursor:pointer;font-weight:b
 </div>
 
 <script>
+
+// بيانات الاتصال بـ Supabase
 const SUPABASE_URL = "https://cntkjbjnfgdctiqthutn.supabase.co";
 
-// ضع هنا مفتاح Publishable أو anon العام من Supabase
-const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+const SUPABASE_KEY = "sb_publishable_BGhDQmbSr0rTdRze-gsYfw_Ag59Drnj";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -102,6 +110,7 @@ const db = window.supabase.createClient(
 
 const $ = id => document.getElementById(id);
 
+// حماية النصوص المعروضة
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;",
@@ -112,12 +121,21 @@ function escapeHTML(value) {
   })[c]);
 }
 
+// رسائل الصفحة
 function message(id, text, type="error") {
   $(id).className = type;
   $(id).textContent = text;
 }
 
+// إظهار صفحة تسجيل الدخول
+function showLogin() {
+  $("dashboard").classList.add("hidden");
+  $("loginBox").classList.remove("hidden");
+}
+
+// التحقق من صلاحية الأدمن
 async function checkAdmin() {
+
   const {data:{user},error} = await db.auth.getUser();
 
   if(error || !user) {
@@ -131,31 +149,37 @@ async function checkAdmin() {
     .eq("id",user.id)
     .maybeSingle();
 
-  if(profileError || !profile ||
-     profile.role !== "admin" ||
-     profile.status !== "approved") {
+  if(
+    profileError ||
+    !profile ||
+    profile.role !== "admin" ||
+    profile.status !== "approved"
+  ) {
 
     await db.auth.signOut();
     showLogin();
-    message("loginMessage",
-      "هذا الحساب ليس حساب أدمن معتمداً.");
+
+    message(
+      "loginMessage",
+      "هذا الحساب ليس حساب أدمن معتمداً."
+    );
+
     return false;
   }
 
   $("adminEmail").textContent = user.email;
+
   $("loginBox").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
 
   await loadCourses();
+
   return true;
 }
 
-function showLogin() {
-  $("dashboard").classList.add("hidden");
-  $("loginBox").classList.remove("hidden");
-}
-
+// تسجيل الدخول
 async function login() {
+
   const email = $("email").value.trim();
   const password = $("password").value;
 
@@ -176,14 +200,19 @@ async function login() {
   $("loginBtn").textContent = "تسجيل الدخول";
 
   if(error) {
-    message("loginMessage","تعذر تسجيل الدخول: "+error.message);
+    message(
+      "loginMessage",
+      "تعذر تسجيل الدخول: " + error.message
+    );
     return;
   }
 
   await checkAdmin();
 }
 
+// تحميل الكورسات
 async function loadCourses() {
+
   $("coursesList").textContent = "جاري تحميل الكورسات...";
 
   const {data:courses,error} = await db
@@ -192,16 +221,20 @@ async function loadCourses() {
     .order("created_at",{ascending:false});
 
   if(error) {
+
     $("coursesList").textContent =
-      "تعذر تحميل الكورسات: "+error.message;
+      "تعذر تحميل الكورسات: " + error.message;
+
     return;
   }
 
   const all = courses || [];
 
   $("total").textContent = all.length;
+
   $("pending").textContent =
     all.filter(c=>c.status==="pending").length;
+
   $("approved").textContent =
     all.filter(c=>c.status==="approved").length;
 
@@ -212,14 +245,19 @@ async function loadCourses() {
     : all.filter(c=>c.status===filter);
 
   if(!visible.length) {
+
     $("coursesList").innerHTML =
       '<p class="muted">لا توجد كورسات في هذا القسم.</p>';
+
     return;
   }
 
   $("coursesList").innerHTML = visible.map(c=>`
+
     <div class="course">
+
       <h3>${escapeHTML(c.title)}</h3>
+
       <p class="muted">
         المدرس: ${escapeHTML(c.teacher_name)}<br>
         المادة: ${escapeHTML(c.subject)}<br>
@@ -227,23 +265,52 @@ async function loadCourses() {
         الحالة: ${escapeHTML(c.status)}<br>
         الوصف: ${escapeHTML(c.description)}
       </p>
+
       ${c.material_url
-        ? `<p><a href="${escapeHTML(c.material_url)}" target="_blank" rel="noopener">عرض المادة</a></p>`
+        ? `<p>
+            <a href="${escapeHTML(c.material_url)}"
+               target="_blank"
+               rel="noopener noreferrer">
+               عرض المادة
+            </a>
+           </p>`
         : ""}
+
       ${c.status==="pending" ? `
+
         <div class="actions">
-          <button class="approve" data-id="${escapeHTML(c.id)}" data-status="approved">موافقة</button>
-          <button class="reject" data-id="${escapeHTML(c.id)}" data-status="rejected">رفض</button>
-        </div>` : ""}
+
+          <button
+            class="approve"
+            data-id="${escapeHTML(c.id)}"
+            data-status="approved">
+            موافقة
+          </button>
+
+          <button
+            class="reject"
+            data-id="${escapeHTML(c.id)}"
+            data-status="rejected">
+            رفض
+          </button>
+
+        </div>
+
+      ` : ""}
+
     </div>
+
   `).join("");
 }
 
+// الموافقة أو رفض الكورس
 async function changeStatus(id,status) {
+
   const label = status==="approved" ? "الموافقة" : "الرفض";
 
-  if(!confirm("هل أنت متأكد من "+label+" على هذا الكورس؟"))
+  if(!confirm("هل أنت متأكد من "+label+" على هذا الكورس؟")) {
     return;
+  }
 
   const {data,error} = await db
     .from("courses")
@@ -253,44 +320,75 @@ async function changeStatus(id,status) {
     .select("id");
 
   if(error) {
-    message("dashboardMessage",
-      "تعذر تحديث الكورس: "+error.message);
+
+    message(
+      "dashboardMessage",
+      "تعذر تحديث الكورس: " + error.message
+    );
+
     return;
   }
 
   if(!data || !data.length) {
-    message("dashboardMessage",
-      "لم يتم التحديث. تحقق من صلاحيات قاعدة البيانات وحالة الكورس.");
+
+    message(
+      "dashboardMessage",
+      "لم يتم التحديث. تحقق من صلاحيات قاعدة البيانات وحالة الكورس."
+    );
+
     return;
   }
 
-  message("dashboardMessage",
+  message(
+    "dashboardMessage",
     "تم تحديث حالة الكورس بنجاح.",
-    "success");
+    "success"
+  );
 
   await loadCourses();
 }
 
+// أحداث الصفحة
 $("loginBtn").addEventListener("click",login);
 
+$("password").addEventListener("keydown",event=>{
+  if(event.key==="Enter") login();
+});
+
 $("logoutBtn").addEventListener("click",async()=>{
+
   await db.auth.signOut();
+
   showLogin();
 });
 
 $("filter").addEventListener("change",loadCourses);
 
 $("coursesList").addEventListener("click",event=>{
+
   const btn = event.target.closest("button[data-id]");
+
   if(!btn) return;
-  changeStatus(btn.dataset.id,btn.dataset.status);
+
+  changeStatus(
+    btn.dataset.id,
+    btn.dataset.status
+  );
 });
 
+// مراقبة حالة تسجيل الدخول
 db.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_OUT") showLogin();
+
+  if(event==="SIGNED_OUT") {
+    showLogin();
+  }
+
 });
 
+// فحص الجلسة عند فتح الصفحة
 checkAdmin();
+
 </script>
+
 </body>
 </html>
