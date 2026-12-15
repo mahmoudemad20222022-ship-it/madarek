@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة الإدارة - Admin</title>
+  <title>لوحة الإدارة - Mansati Admin</title>
   <style>
     body {
       font-family: Tahoma, Arial, sans-serif;
-      background: #f4f6f9;
+      background: #f1f5f9;
       margin: 0;
       padding: 0;
-      color: #222;
+      color: #0f172a;
     }
     header {
       background: #0f172a;
@@ -26,126 +26,146 @@
       font-weight: bold;
     }
     .container {
-      max-width: 800px;
-      margin: 30px auto;
+      max-width: 860px;
+      margin: 28px auto;
       padding: 0 16px;
     }
-    form, .item {
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: #fff;
+      padding: 16px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .stat-num {
+      font-size: 24px;
+      font-weight: bold;
+      color: #0284c7;
+    }
+    .card {
       background: #fff;
       padding: 18px;
       border-radius: 10px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    input, textarea {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 10px;
-      margin: 8px 0 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-family: inherit;
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
     }
-    button {
-      background: #0284c7;
+    .b-teacher { background: #d1fae5; color: #065f46; }
+    .b-student { background: #e0f2fe; color: #0369a1; }
+    .del-btn {
+      background: #dc2626;
       color: #fff;
       border: none;
-      padding: 10px 18px;
+      padding: 8px 14px;
       border-radius: 6px;
       cursor: pointer;
       font-weight: bold;
-    }
-    button:hover {
-      background: #0369a1;
-    }
-    .delete-btn {
-      background: #dc2626;
-      padding: 6px 12px;
-      margin-top: 8px;
-    }
-    .delete-btn:hover {
-      background: #b91c1c;
+      margin-top: 10px;
     }
   </style>
 </head>
 <body>
   <header>
-    <div><strong>لوحة الإدارة (Admin)</strong></div>
-    <a href="index.html">العودة للرئيسية</a>
+    <div><strong>لوحة الإدارة (Mansati)</strong></div>
+    <a href="index.html">العودة لصفحة التسجيل</a>
   </header>
 
   <div class="container">
-    <form id="addForm">
-      <h2>إضافة عنصر جديد</h2>
-      <label>العنوان</label>
-      <input type="text" id="title" required placeholder="اكتب العنوان هنا" />
+    <div class="stats">
+      <div class="stat-card">
+        <div>إجمالي المسجلين</div>
+        <div id="totalCount" class="stat-num">0</div>
+      </div>
+      <div class="stat-card">
+        <div>المعلمون</div>
+        <div id="teacherCount" class="stat-num" style="color:#059669;">0</div>
+      </div>
+      <div class="stat-card">
+        <div>الطلاب</div>
+        <div id="studentCount" class="stat-num">0</div>
+      </div>
+    </div>
 
-      <label>الوصف</label>
-      <textarea id="description" rows="3" required placeholder="اكتب الوصف هنا"></textarea>
-
-      <button type="submit">حفظ العنصر</button>
-    </form>
-
-    <h2>العناصر الحالية</h2>
-    <div id="adminItems"></div>
+    <h2>المسجلون في المنصة</h2>
+    <div id="adminList">جاري تحميل البيانات...</div>
   </div>
 
-  <script>
-    const addForm = document.getElementById("addForm");
-    const adminItems = document.getElementById("adminItems");
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, query, orderBy, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    function getItems() {
-      return JSON.parse(localStorage.getItem("site_items") || "[]");
-    }
+    // ضع نفس بيانات مشروعك من Firebase هنا
+    const firebaseConfig = {
+      apiKey: "PUT_YOUR_API_KEY",
+      authDomain: "PUT_YOUR_AUTH_DOMAIN",
+      projectId: "PUT_YOUR_PROJECT_ID",
+      storageBucket: "PUT_YOUR_STORAGE_BUCKET",
+      messagingSenderId: "PUT_YOUR_MESSAGING_SENDER_ID",
+      appId: "PUT_YOUR_APP_ID"
+    };
 
-    function saveItems(items) {
-      localStorage.setItem("site_items", JSON.stringify(items));
-      renderAdminItems();
-    }
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const container = document.getElementById("adminList");
 
-    function renderAdminItems() {
-      const items = getItems();
-      if (items.length === 0) {
-        adminItems.innerHTML = "<p>لا توجد عناصر مضافة بعد.</p>";
+    window.deleteUser = async function(id) {
+      await deleteDoc(doc(db, "registrations", id));
+    };
+
+    const q = query(collection(db, "registrations"), orderBy("createdAt", "desc"));
+
+    onSnapshot(q, (snapshot) => {
+      const list = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      const teachers = list.filter(u => u.role === "teacher").length;
+      const students = list.filter(u => u.role === "student").length;
+
+      document.getElementById("totalCount").textContent = list.length;
+      document.getElementById("teacherCount").textContent = teachers;
+      document.getElementById("studentCount").textContent = students;
+
+      if (list.length === 0) {
+        container.innerHTML = '<div class="card">لا يوجد معلمون أو طلاب مسجلون حالياً.</div>';
         return;
       }
 
-      adminItems.innerHTML = items.map((item, index) => `
-        <div class="item">
-          <h3>${escapeHTML(item.title)}</h3>
-          <p>${escapeHTML(item.description)}</p>
-          <button class="delete-btn" onclick="deleteItem(${index})">حذف</button>
-        </div>
-      `).join("");
-    }
-
-    window.deleteItem = function(index) {
-      const items = getItems();
-      items.splice(index, 1);
-      saveItems(items);
-    };
-
-    addForm.addEventListener("submit", function(e) {
-      e.preventDefault();
-      const title = document.getElementById("title").value.trim();
-      const description = document.getElementById("description").value.trim();
-      if (!title || !description) return;
-
-      const items = getItems();
-      items.unshift({ title, description });
-      saveItems(items);
-      addForm.reset();
+      container.innerHTML = list.map(u => {
+        const isT = u.role === "teacher";
+        return `
+          <div class="card">
+            <span class="badge ${isT ? "b-teacher" : "b-student"}">${isT ? "معلم" : "طالب"}</span>
+            <h3 style="margin:8px 0;">${esc(u.fullName || "")}</h3>
+            <p style="margin:4px 0;"><strong>التواصل:</strong> ${esc(u.contact || "")}</p>
+            ${isT
+              ? `<p style="margin:4px 0;"><strong>التخصص:</strong> ${esc(u.subject || "-")} | <strong>الخبرة:</strong> ${esc(u.experience || "-")}</p>`
+              : `<p style="margin:4px 0;"><strong>المرحلة الدراسية:</strong> ${esc(u.grade || "-")}</p>`
+            }
+            <button class="del-btn" onclick="deleteUser('${u.id}')">حذف الحساب</button>
+          </div>
+        `;
+      }).join("");
+    }, () => {
+      container.innerHTML = '<div class="card">تعذر قراءة البيانات. تأكد من إعدادات Firestore.</div>';
     });
 
-    function escapeHTML(str) {
+    function esc(str) {
       return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
-
-    renderAdminItems();
   </script>
 </body>
 </html>
