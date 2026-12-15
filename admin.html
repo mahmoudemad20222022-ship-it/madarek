@@ -6,9 +6,11 @@
   <title>مدارك - لوحة تحكم الأدمن</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 24px; }
-    .container { max-width: 900px; margin: 0 auto; }
-    .card { background: #fff; padding: 22px; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); margin-bottom: 18px; }
+    body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 24px; position: relative; }
+    .container { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+    .watermark-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center; gap: 48px; padding: 24px; }
+    .watermark-word { font-size: 46px; font-weight: 800; color: rgba(30, 58, 138, 0.055); transform: rotate(-22deg); user-select: none; white-space: nowrap; }
+    .card { background: rgba(255, 255, 255, 0.96); padding: 22px; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); margin-bottom: 18px; }
     .teacher-row { border: 1px solid #e5e7eb; padding: 14px; border-radius: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
     .pending { background: #fef3c7; color: #92400e; }
@@ -20,6 +22,17 @@
   </style>
 </head>
 <body>
+  <div class="watermark-layer" aria-hidden="true">
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+    <div class="watermark-word">مدارك</div>
+  </div>
   <div class="container">
     <div class="card">
       <h2 style="margin:0;">منصة مدارك — لوحة تحكم الأدمن</h2>
