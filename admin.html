@@ -1,125 +1,188 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>دخول الأدمن</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    body {
-      font-family: system-ui, sans-serif;
-      background: #f3f4f6;
-      margin: 0;
-      padding: 30px;
-    }
-    .box {
-      max-width: 380px;
-      margin: 40px auto;
-      background: #fff;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-    }
-    input, button {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 10px;
-      margin-top: 10px;
-      font-size: 15px;
-    }
-    button {
-      background: #0f766e;
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    #admin-area {
-      display: none;
-      max-width: 700px;
-      margin: 30px auto;
-      background: #fff;
-      padding: 24px;
-      border-radius: 10px;
-    }
-    #msg {
-      color: #dc2626;
-      margin-top: 10px;
-      font-size: 14px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة منصتي</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;
+  font-family:Tahoma,Arial,sans-serif;
+  background:#f3f4f6;color:#222;
+}
+.box{
+  max-width:420px;margin:60px auto;
+  background:white;padding:25px;
+  border-radius:14px;
+  box-shadow:0 4px 20px #0001;
+}
+h2{text-align:center;color:#087f5b}
+input,button{
+  width:100%;padding:14px;margin-top:12px;
+  border-radius:8px;font-size:16px;
+}
+input{border:1px solid #ddd}
+button{
+  background:#087f5b;color:white;
+  border:0;cursor:pointer;
+}
+button:disabled{opacity:.5}
+#message{text-align:center;margin-top:15px}
+#admin-area{display:none;max-width:700px;margin:30px auto}
+.panel{
+  background:white;padding:25px;
+  border-radius:14px;
+}
+</style>
 </head>
+
 <body>
 
-  <div class="box" id="login-box">
-    <h3>دخول الأدمن</h3>
-    <input type="email" id="email" placeholder="البريد الإلكتروني" />
-    <input type="password" id="password" placeholder="كلمة المرور" />
-    <button id="login-btn">تسجيل الدخول</button>
-    <div id="msg"></div>
-  </div>
+<div class="box" id="login-box">
+  <h2>دخول مدير المنصة</h2>
 
-  <div id="admin-area">
-    <h2>لوحة الأدمن</h2>
+  <input id="email" type="email"
+  placeholder="البريد الإلكتروني">
+
+  <input id="password" type="password"
+  placeholder="كلمة المرور">
+
+  <button id="login-btn" type="button">تسجيل الدخول</button>
+
+  <div id="message"></div>
+</div>
+
+<div id="admin-area">
+  <div class="panel">
+    <h2>لوحة إدارة منصتي</h2>
     <p id="user-info"></p>
+    <h3>مرحباً بك في لوحة الإدارة</h3>
+    <p>تم التحقق من صلاحية حسابك كمدير للمنصة.</p>
     <button id="logout-btn">تسجيل الخروج</button>
   </div>
+</div>
 
-  <script>
-    
-const SUPABASE_URL = "https://cntkjbjnfgdctiqthutn.supabase.co";
+<script>
+(() => {
+  const URL = "https://cntkjbjnfgdctiqthutn.supabase.co";
+  const KEY = "sb_publishable_BGhDQmbSr0rTdRze-gsYfw_Ag59Drnj";
 
-const SUPABASE_ANON_KEY = "sb_publishable_BGhDQmbSr0rTdRze-gsYfw_Ag59Drnj";
-    const loginBox = document.getElementById("login-box");
-    const adminArea = document.getElementById("admin-area");
-    const msg = document.getElementById("msg");
-    const userInfo = document.getElementById("user-info");
+  const loginBox = document.getElementById("login-box");
+  const adminArea = document.getElementById("admin-area");
+  const message = document.getElementById("message");
+  const loginBtn = document.getElementById("login-btn");
 
-    function showLogin() {
-      loginBox.style.display = "block";
-      adminArea.style.display = "none";
+  if (!window.supabase) {
+    message.textContent = "تعذر تحميل خدمة تسجيل الدخول. تحقق من الإنترنت.";
+    message.style.color = "red";
+    return;
+  }
+
+  const db = window.supabase.createClient(URL, KEY);
+
+  function showMessage(text, error = true) {
+    message.textContent = text;
+    message.style.color = error ? "#dc2626" : "#087f5b";
+  }
+
+  function showLogin() {
+    loginBox.style.display = "block";
+    adminArea.style.display = "none";
+  }
+
+  async function checkAdmin(user) {
+    const {data, error} = await db
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) {
+      showLogin();
+      showMessage("تعذر التحقق من صلاحياتك: " + error.message);
+      return;
     }
 
-    function showAdmin(email) {
-      loginBox.style.display = "none";
-      adminArea.style.display = "block";
-      userInfo.textContent = "تم الدخول بالحساب: " + email;
+    if (!data || data.role !== "admin") {
+      await db.auth.signOut();
+      showLogin();
+      showMessage("هذا الحساب ليس لديه صلاحية مدير.");
+      return;
     }
 
-    showLogin();
+    loginBox.style.display = "none";
+    adminArea.style.display = "block";
 
-    if (!window.supabase) {
-      msg.textContent = "تعذر تحميل مكتبة Supabase من الإنترنت.";
+    document.getElementById("user-info").textContent =
+      "تم تسجيل الدخول: " + user.email;
+  }
+
+  loginBtn.addEventListener("click", async () => {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+      showMessage("اكتب البريد الإلكتروني وكلمة المرور.");
+      return;
+    }
+
+    loginBtn.disabled = true;
+    showMessage("جارٍ التحقق من البيانات...", false);
+
+    try {
+      const {data, error} = await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        showMessage("فشل تسجيل الدخول: " + error.message);
+        return;
+      }
+
+      await checkAdmin(data.user);
+
+    } catch (e) {
+      showMessage("حدث خطأ: " + e.message);
+    } finally {
+      loginBtn.disabled = false;
+    }
+  });
+
+  document.getElementById("logout-btn")
+    .addEventListener("click", async () => {
+      await db.auth.signOut();
+      showLogin();
+      document.getElementById("password").value = "";
+      showMessage("تم تسجيل الخروج.", false);
+    });
+
+  db.auth.getSession().then(({data, error}) => {
+    if (error) {
+      showLogin();
+      showMessage(error.message);
+      return;
+    }
+
+    if (data.session) {
+      checkAdmin(data.session.user);
     } else {
-      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-      document.getElementById("login-btn").addEventListener("click", async () => {
-        msg.textContent = "";
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
-
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          msg.textContent = "خطأ في تسجيل الدخول: " + error.message;
-          return;
-        }
-        if (data.session && data.session.user) {
-          showAdmin(data.session.user.email);
-        }
-      });
-
-      document.getElementById("logout-btn").addEventListener("click", async () => {
-        await sb.auth.signOut();
-        showLogin();
-      });
-
-      sb.auth.getSession().then(({ data }) => {
-        if (data.session && data.session.user) {
-          showAdmin(data.session.user.email);
-        }
-      });
+      showLogin();
     }
-  </script>
+  });
+
+  db.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+      showLogin();
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
