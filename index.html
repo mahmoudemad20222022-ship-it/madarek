@@ -9,22 +9,184 @@
   <meta name="google-site-verification" content="-asD45KUHHSo-p-rajQrO5hFDc1L2n_xVVZe9LMn4FE" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; position: relative; }
-    .card { position: relative; z-index: 1; background: rgba(255, 255, 255, 0.96); width: 100%; max-width: 420px; padding: 24px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
-    .brand-hero { font-size: 38px; font-weight: 800; text-align: center; color: #1e3a8a; letter-spacing: 0.5px; margin: 0 0 14px; line-height: 1.2; cursor: pointer; user-select: none; }
-    .watermark-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center; gap: 48px; padding: 24px; }
-    .watermark-word { font-size: 46px; font-weight: 800; color: rgba(30, 58, 138, 0.055); transform: rotate(-22deg); user-select: none; white-space: nowrap; }
-    h2 { margin: 0 0 16px; text-align: center; color: #111827; font-size: 20px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
-    .tab-btn { flex: 1; padding: 10px; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 8px; cursor: pointer; font-weight: bold; }
-    .tab-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-    label { display: block; margin-bottom: 6px; font-size: 14px; color: #374151; }
-    input, select { width: 100%; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
-    .submit-btn { width: 100%; padding: 12px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: bold; }
-    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    #msg { margin-top: 12px; text-align: center; font-size: 14px; }
-    .owner-admin-link { display: none; margin-top: 16px; padding-top: 12px; border-top: 1px dashed #e5e7eb; text-align: center; }
-    .owner-admin-link a { display: inline-block; padding: 8px 14px; background: #1e3a8a; color: #fff; text-decoration: none; border-radius: 8px; font-size: 13px; font-weight: bold; }
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      position: relative;
+    }
+    .card {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.96);
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+    .brand-hero {
+      font-size: 38px;
+      font-weight: 800;
+      text-align: center;
+      color: #1e3a8a;
+      letter-spacing: 0.5px;
+      margin: 0 0 14px;
+      line-height: 1.2;
+      cursor: pointer;
+      user-select: none;
+    }
+    .watermark-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      justify-items: center;
+      gap: 48px;
+      padding: 24px;
+    }
+    .watermark-word {
+      font-size: 46px;
+      font-weight: 800;
+      color: rgba(30, 58, 138, 0.055);
+      transform: rotate(-22deg);
+      user-select: none;
+      white-space: nowrap;
+    }
+    h2 {
+      margin: 0 0 16px;
+      text-align: center;
+      color: #111827;
+      font-size: 20px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .tab-btn.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: #374151;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    #msg {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 14px;
+      min-height: 20px;
+    }
+    .owner-admin-link {
+      display: none;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed #e5e7eb;
+      text-align: center;
+    }
+    .owner-admin-link button {
+      display: inline-block;
+      padding: 8px 14px;
+      background: #1e3a8a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* نافذة الأدمن المخفية */
+    #quick-admin-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      z-index: 99999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .qa-box {
+      background: #ffffff;
+      color: #111827;
+      max-width: 620px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .qa-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .qa-btn {
+      padding: 9px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+      color: #fff;
+    }
+    .qa-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
   </style>
 </head>
 <body>
@@ -39,8 +201,9 @@
     <div class="watermark-word">مدارك</div>
     <div class="watermark-word">مدارك</div>
   </div>
+
   <div class="card">
-    <div class="brand-hero" id="brand-logo">مدارك</div>
+    <div class="brand-hero" id="brand-logo" title="مدارك">مدارك</div>
     <h2>أهلًا بك في المنصة</h2>
 
     <div class="tabs">
@@ -50,25 +213,187 @@
 
     <form id="auth-form">
       <div id="signup-fields">
-        <label>الاسم الكامل</label>
+        <label for="full_name">الاسم الكامل</label>
         <input type="text" id="full_name" placeholder="اكتب اسمك الكامل" />
 
-        <label>نوع الحساب</label>
+        <label for="role">نوع الحساب</label>
         <select id="role">
           <option value="student">طالب</option>
           <option value="teacher">مدرس</option>
         </select>
 
         <div id="subject-box" style="display: none;">
-          <label>المادة الدراسية / التخصص</label>
+          <label for="subject">المادة الدراسية / التخصص</label>
           <input type="text" id="subject" placeholder="مثال: الرياضيات، الفيزياء، اللغة الإنجليزية" />
         </div>
       </div>
 
-      <label>البريد الإلكتروني</label>
+      <label for="email">البريد الإلكتروني</label>
       <input type="email" id="email" placeholder="example@mail.com" required />
 
-      <label>كلمة المرور</label>
+      <label for="password">كلمة المرور</label>
       <input type="password" id="password" placeholder="6 أحرف أو أكثر" required />
 
-      <button type="submit" class="submit-btn" id="submit-btn
+      <button type="submit" class="submit-btn" id="submit-btn">إنشاء حساب</button>
+      <div id="msg"></div>
+    </form>
+
+    <div class="owner-admin-link" id="owner-admin-bar">
+      <button type="button" onclick="qaOpen()">فتح لوحة الأدمن</button>
+    </div>
+  </div>
+
+  <!-- نافذة الأدمن المخفية -->
+  <div id="quick-admin-modal">
+    <div class="qa-box">
+      <div id="qa-login">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0; font-size:18px;">دخول الأدمن</h3>
+          <button type="button" class="qa-btn" style="background:#e5e7eb; color:#111827;" onclick="qaClose()">إغلاق</button>
+        </div>
+        <label for="qa-pass">كلمة سر الأدمن</label>
+        <input id="qa-pass" type="password" placeholder="أدخل كلمة السر" autocomplete="off" />
+        <button type="button" class="qa-btn" style="background:#0f766e;" onclick="qaCheck()">دخول</button>
+        <p id="qa-err" style="color:#dc2626; font-size:13px; margin:8px 0 0; min-height:18px;"></p>
+      </div>
+
+      <div id="qa-panel" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; margin-bottom:14px; border-bottom:1px solid #e5e7eb;">
+          <div>
+            <h3 style="margin:0; font-size:18px;">لوحة أدمن مدارك</h3>
+            <small style="color:#6b7280;">مخصصة لك عبر Ctrl + Shift + A</small>
+          </div>
+          <div class="qa-row">
+            <button type="button" class="qa-btn" style="background:#dc2626;" onclick="qaLogout()">خروج</button>
+            <button type="button" class="qa-btn" style="background:#e5e7eb; color:#111827;" onclick="qaClose()">إخفاء</button>
+          </div>
+        </div>
+
+        <div class="qa-card">
+          <h4 style="margin:0 0 8px; font-size:14px;">ملاحظات وإعلانات سريعة لك</h4>
+          <div class="qa-row" style="margin-bottom:10px;">
+            <input id="qa-note-input" type="text" placeholder="اكتب ملاحظة أو تنبيه..." style="flex:1; margin-bottom:0;" />
+            <button type="button" class="qa-btn" style="background:#0f766e;" onclick="qaAddNote()">إضافة</button>
+          </div>
+          <ul id="qa-notes-list" style="margin:0; padding-right:18px; font-size:13px;"></ul>
+        </div>
+
+        <div class="qa-card">
+          <h4 style="margin:0 0 8px; font-size:14px;">توليد ونسخ sitemap.xml</h4>
+          <input id="qa-site-url" type="text" value="https://mahmoudemad20222022-ship-it.github.io/" style="direction:ltr; text-align:left; font-size:12px;" />
+          <div class="qa-row" style="margin-bottom:8px;">
+            <button type="button" class="qa-btn" style="background:#2563eb;" onclick="qaGenSitemap()">توليد XML</button>
+            <button type="button" class="qa-btn" style="background:#374151;" onclick="qaCopySitemap()">نسخ الكود</button>
+            <button type="button" class="qa-btn" style="background:#047857;" onclick="qaExportBackup()">تحميل نسخة JSON</button>
+          </div>
+          <textarea id="qa-sitemap-out" rows="4" readonly style="direction:ltr; text-align:left; font-size:12px; background:#fff; margin-bottom:4px;"></textarea>
+          <p id="qa-copy-msg" style="color:#0f766e; font-size:12px; margin:0; min-height:16px;"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // إعداد التبويبات وحقول التسجيل
+    const tabSignup = document.getElementById("tab-signup");
+    const tabLogin = document.getElementById("tab-login");
+    const signupFields = document.getElementById("signup-fields");
+    const roleSelect = document.getElementById("role");
+    const subjectBox = document.getElementById("subject-box");
+    const submitBtn = document.getElementById("submit-btn");
+    const msgEl = document.getElementById("msg");
+    const authForm = document.getElementById("auth-form");
+
+    let mode = "signup";
+
+    function setMode(newMode) {
+      mode = newMode;
+      msgEl.textContent = "";
+      msgEl.style.color = "#111827";
+      if (mode === "signup") {
+        tabSignup.classList.add("active");
+        tabLogin.classList.remove("active");
+        signupFields.style.display = "block";
+        submitBtn.textContent = "إنشاء حساب";
+      } else {
+        tabLogin.classList.add("active");
+        tabSignup.classList.remove("active");
+        signupFields.style.display = "none";
+        submitBtn.textContent = "تسجيل الدخول";
+      }
+    }
+
+    tabSignup.addEventListener("click", () => setMode("signup"));
+    tabLogin.addEventListener("click", () => setMode("login"));
+
+    roleSelect.addEventListener("change", () => {
+      subjectBox.style.display = roleSelect.value === "teacher" ? "block" : "none";
+    });
+
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!email || !password) {
+        msgEl.style.color = "#dc2626";
+        msgEl.textContent = "يرجى إدخال البريد الإلكتروني وكلمة المرور.";
+        return;
+      }
+
+      // يمكنك هنا ربط Supabase Auth أو معالجة النموذج حسب إعداد مشروعك
+      msgEl.style.color = "#0f766e";
+      msgEl.textContent = mode === "signup"
+        ? "تم استلام بيانات إنشاء الحساب."
+        : "تم استلام بيانات تسجيل الدخول.";
+    });
+
+    // لوحة الأدمن المخفية
+    (function () {
+      const QA_SECRET = "mahmoudemad30005102201112";
+      const NOTES_KEY = "madarek_admin_notes_v1";
+
+      const modal = document.getElementById("quick-admin-modal");
+      const loginBox = document.getElementById("qa-login");
+      const panelBox = document.getElementById("qa-panel");
+      const errEl = document.getElementById("qa-err");
+      const passInput = document.getElementById("qa-pass");
+      const ownerBar = document.getElementById("owner-admin-bar");
+      const brandLogo = document.getElementById("brand-logo");
+
+      function isAuthed() {
+        return sessionStorage.getItem("madarek_admin_authed") === "1";
+      }
+
+      function syncView() {
+        if (isAuthed()) {
+          loginBox.style.display = "none";
+          panelBox.style.display = "block";
+          if (ownerBar) ownerBar.style.display = "block";
+          qaRenderNotes();
+          if (!document.getElementById("qa-sitemap-out").value) {
+            qaGenSitemap();
+          }
+        } else {
+          loginBox.style.display = "block";
+          panelBox.style.display = "none";
+        }
+      }
+
+      window.qaOpen = function () {
+        errEl.textContent = "";
+        passInput.value = "";
+        modal.style.display = "flex";
+        syncView();
+        if (!isAuthed()) {
+          setTimeout(() => passInput.focus(), 50);
+        }
+      };
+
+      window.qaClose = function () {
+        modal.style.display = "none";
+      };
+
+      window.qaCheck = function () {
+        if (passInput.value === QA_SECRET) {
+          sessionStorage.setItem("madarek
