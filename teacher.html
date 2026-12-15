@@ -16,6 +16,7 @@ header h2{margin:0}
 input,textarea,button{font:inherit;width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
 textarea{min-height:110px;resize:vertical}
 button{border:0;cursor:pointer;font-weight:bold;background:#1768c4;color:white}
+button:disabled{opacity:.6;cursor:not-allowed}
 .logout{background:#e9edf4;color:#24364d;width:auto}
 .muted{color:#68758a;font-size:14px;line-height:1.8}
 .course{border:1px solid #e4e8ef;border-radius:10px;padding:14px;margin:12px 0}
@@ -39,7 +40,7 @@ button{border:0;cursor:pointer;font-weight:bold;background:#1768c4;color:white}
 <p class="muted">استخدم حساب المدرس المعتمد.</p>
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="password" type="password" placeholder="كلمة المرور">
-<button id="loginBtn">تسجيل الدخول</button>
+<button id="loginBtn" type="button">تسجيل الدخول</button>
 <div id="loginMessage"></div>
 </section>
 
@@ -48,7 +49,7 @@ button{border:0;cursor:pointer;font-weight:bold;background:#1768c4;color:white}
 <div class="card">
 <h2>أهلاً بك يا مدرس مدارك 👋</h2>
 <p id="teacherEmail" class="muted"></p>
-<button class="logout" id="logoutBtn">تسجيل الخروج</button>
+<button class="logout" id="logoutBtn" type="button">تسجيل الخروج</button>
 </div>
 
 <div class="card">
@@ -79,14 +80,22 @@ button{border:0;cursor:pointer;font-weight:bold;background:#1768c4;color:white}
 const SUPABASE_URL = "https://cntkjbjnfgdctiqthutn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BGhDQmbSr0rTdRze-gsYfw_Ag59Drnj";
 
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let currentProfile = null;
+
+if (!window.supabase) {
+  $("loginMessage").textContent =
+    "تعذر تحميل خدمة تسجيل الدخول. تأكد من اتصال الإنترنت ثم أعد تحميل الصفحة.";
+  $("loginMessage").className = "error";
+  throw new Error("Supabase library failed to load");
+}
+
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
-
-const $ = id => document.getElementById(id);
-let currentUser = null;
-let currentProfile = null;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -109,48 +118,66 @@ function showLogin() {
 }
 
 async function checkTeacher() {
-  const {data:{user},error} = await db.auth.getUser();
+  try {
+    const {data:{user},error} = await db.auth.getUser();
 
-  if(error || !user) {
+    if(error || !user) {
+      currentUser = null;
+      currentProfile = null;
+      showLogin();
+      return false;
+    }
+
+    const {data:profile,error:profileError} = await db
+      .from("profiles")
+      .select("id,email,full_name,role,status,subject")
+      .eq("id",user.id)
+      .maybeSingle();
+
+    if(profileError || !profile) {
+      await db.auth.signOut();
+      currentUser = null;
+      currentProfile = null;
+      showLogin();
+      showMessage("loginMessage","تعذر قراءة بيانات الحساب. حاول مرة أخرى.");
+      return false;
+    }
+
+    if(profile.role !== "teacher" || profile.status !== "approved") {
+      await db.auth.signOut();
+      currentUser = null;
+      currentProfile = null;
+      showLogin();
+
+      showMessage(
+        "loginMessage",
+        "حسابك ليس حساب مدرس معتمداً. تواصل مع الإدارة لتفعيل حساب المدرس."
+      );
+      return false;
+    }
+
+    currentUser = user;
+    currentProfile = profile;
+
+    $("teacherEmail").textContent =
+      "المدرس: " + (profile.full_name || user.email);
+
+    $("loginBox").classList.add("hidden");
+    $("teacherPanel").classList.remove("hidden");
+
+    await loadMyCourses();
+    return true;
+
+  } catch(error) {
     currentUser = null;
-    showLogin();
-    return false;
-  }
-
-  const {data:profile,error:profileError} = await db
-    .from("profiles")
-    .select("id,email,full_name,role,status,subject")
-    .eq("id",user.id)
-    .maybeSingle();
-
-  if(profileError || !profile) {
-    await db.auth.signOut();
-    showLogin();
-    showMessage("loginMessage","تعذر قراءة بيانات الحساب.");
-    return false;
-  }
-
-  if(profile.role !== "teacher" || profile.status !== "approved") {
-    await db.auth.signOut();
+    currentProfile = null;
     showLogin();
     showMessage(
       "loginMessage",
-      "حسابك ليس حساب مدرس معتمداً. تواصل مع الإدارة لتفعيل حساب المدرس."
+      "حدث خطأ أثناء التحقق من حسابك: " + error.message
     );
     return false;
   }
-
-  currentUser = user;
-  currentProfile = profile;
-
-  $("teacherEmail").textContent =
-    "المدرس: " + (profile.full_name || user.email);
-
-  $("loginBox").classList.add("hidden");
-  $("teacherPanel").classList.remove("hidden");
-
-  await loadMyCourses();
-  return true;
 }
 
 async function login() {
@@ -164,27 +191,55 @@ async function login() {
 
   $("loginBtn").disabled = true;
   $("loginBtn").textContent = "جاري تسجيل الدخول...";
+  $("loginMessage").textContent = "";
 
-  const {error} = await db.auth.signInWithPassword({
-    email,
-    password
-  });
+  try {
+    const {data,error} = await db.auth.signInWithPassword({
+      email,
+      password
+    });
 
-  $("loginBtn").disabled = false;
-  $("loginBtn").textContent = "تسجيل الدخول";
+    if(error) {
+      showMessage(
+        "loginMessage",
+        "تعذر تسجيل الدخول: " + error.message
+      );
+      return;
+    }
 
-  if(error) {
-    showMessage("loginMessage","تعذر تسجيل الدخول: " + error.message);
-    return;
+    if(!data || !data.user) {
+      showMessage(
+        "loginMessage",
+        "لم يتم العثور على بيانات الحساب. حاول مرة أخرى."
+      );
+      return;
+    }
+
+    const success = await checkTeacher();
+
+    if(success) {
+      $("password").value = "";
+    }
+
+  } catch(error) {
+    showMessage(
+      "loginMessage",
+      "حدث خطأ غير متوقع: " + error.message
+    );
+
+  } finally {
+    $("loginBtn").disabled = false;
+    $("loginBtn").textContent = "تسجيل الدخول";
   }
-
-  await checkTeacher();
 }
 
 async function submitCourse(event) {
   event.preventDefault();
 
-  if(!currentUser || !currentProfile) return;
+  if(!currentUser || !currentProfile) {
+    showMessage("teacherMessage","سجل الدخول أولاً.");
+    return;
+  }
 
   const title = $("title").value.trim();
   const subject = $("subject").value.trim();
@@ -212,74 +267,87 @@ async function submitCourse(event) {
   $("submitBtn").disabled = true;
   $("submitBtn").textContent = "جاري إرسال الكورس...";
 
-  const course = {
-    teacher_id: currentUser.id,
-    teacher_name: currentProfile.full_name || currentUser.email,
-    subject,
-    title,
-    description,
-    material_url: materialUrl || null,
-    price,
-    status: "pending"
-  };
+  try {
+    const course = {
+      teacher_id: currentUser.id,
+      teacher_name: currentProfile.full_name || currentUser.email,
+      subject,
+      title,
+      description,
+      material_url: materialUrl || null,
+      price,
+      status: "pending"
+    };
 
-  const {error} = await db.from("courses").insert(course);
+    const {error} = await db.from("courses").insert(course);
 
-  $("submitBtn").disabled = false;
-  $("submitBtn").textContent = "إرسال الكورس للمراجعة";
+    if(error) {
+      showMessage("teacherMessage","تعذر إرسال الكورس: " + error.message);
+      return;
+    }
 
-  if(error) {
-    showMessage("teacherMessage","تعذر إرسال الكورس: " + error.message);
-    return;
+    $("courseForm").reset();
+
+    showMessage(
+      "teacherMessage",
+      "تم إرسال الكورس بنجاح، وهو الآن بانتظار موافقة الإدارة.",
+      "success"
+    );
+
+    await loadMyCourses();
+
+  } catch(error) {
+    showMessage("teacherMessage","حدث خطأ: " + error.message);
+
+  } finally {
+    $("submitBtn").disabled = false;
+    $("submitBtn").textContent = "إرسال الكورس للمراجعة";
   }
-
-  $("courseForm").reset();
-
-  showMessage(
-    "teacherMessage",
-    "تم إرسال الكورس بنجاح، وهو الآن بانتظار موافقة الإدارة.",
-    "success"
-  );
-
-  await loadMyCourses();
 }
 
 async function loadMyCourses() {
+  if(!currentUser) return;
+
   $("myCourses").textContent = "جاري تحميل الكورسات...";
 
-  const {data:courses,error} = await db
-    .from("courses")
-    .select("id,title,subject,price,status,created_at")
-    .eq("teacher_id",currentUser.id)
-    .order("created_at",{ascending:false});
+  try {
+    const {data:courses,error} = await db
+      .from("courses")
+      .select("id,title,subject,price,status,created_at")
+      .eq("teacher_id",currentUser.id)
+      .order("created_at",{ascending:false});
 
-  if(error) {
-    $("myCourses").textContent = "تعذر تحميل الكورسات: " + error.message;
-    return;
+    if(error) {
+      $("myCourses").textContent = "تعذر تحميل الكورسات: " + error.message;
+      return;
+    }
+
+    if(!courses || !courses.length) {
+      $("myCourses").innerHTML =
+        '<p class="muted">لم تضف أي كورسات حتى الآن.</p>';
+      return;
+    }
+
+    const labels = {
+      pending:"بانتظار موافقة الإدارة",
+      approved:"تم اعتماد الكورس",
+      rejected:"تم رفض الكورس"
+    };
+
+    $("myCourses").innerHTML = courses.map(course=>`
+      <div class="course">
+        <h3>${escapeHTML(course.title)}</h3>
+        <p class="muted">
+          المادة: ${escapeHTML(course.subject)}<br>
+          السعر: ${escapeHTML(course.price)}<br>
+          الحالة: ${escapeHTML(labels[course.status] || course.status)}
+        </p>
+      </div>
+    `).join("");
+
+  } catch(error) {
+    $("myCourses").textContent = "حدث خطأ: " + error.message;
   }
-
-  if(!courses || !courses.length) {
-    $("myCourses").innerHTML =
-      '<p class="muted">لم تضف أي كورسات حتى الآن.</p>';
-    return;
-  }
-
-  const labels = {
-    pending:"بانتظار موافقة الإدارة",
-    approved:"تم اعتماد الكورس",
-    rejected:"تم رفض الكورس"
-  };
-
-  $("myCourses").innerHTML = courses.map(course=>`
-    <div class="course">
-      <h3>${escapeHTML(course.title)}</h3>
-      <p class="muted">
-        المادة: ${escapeHTML(course.subject)}<br>
-        السعر: ${escapeHTML(course.price)}<br>
-        الحالة: ${escapeHTML(labels[course.status] || course.status)}
-      </p>
-    </div>
-  `).join("");
 }
 
 $("loginBtn").addEventListener("click",login);
@@ -291,10 +359,16 @@ $("password").addEventListener("keydown",event=>{
 $("courseForm").addEventListener("submit",submitCourse);
 
 $("logoutBtn").addEventListener("click",async()=>{
-  await db.auth.signOut();
-  currentUser = null;
-  currentProfile = null;
-  showLogin();
+  $("logoutBtn").disabled = true;
+
+  try {
+    await db.auth.signOut();
+  } finally {
+    currentUser = null;
+    currentProfile = null;
+    showLogin();
+    $("logoutBtn").disabled = false;
+  }
 });
 
 db.auth.onAuthStateChange((event,session)=>{
