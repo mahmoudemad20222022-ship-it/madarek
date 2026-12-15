@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصتي - Mansati | تسجيل معلم أو طالب</title>
+  <title>منصتي - Mansati | منصة تعليمية</title>
   <style>
     body {
       font-family: Tahoma, Arial, sans-serif;
@@ -11,11 +11,12 @@
       margin: 0;
       padding: 0;
       color: #0f172a;
+      line-height: 1.55;
     }
     header {
       background: #0f172a;
       color: #fff;
-      padding: 16px 24px;
+      padding: 12px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -26,32 +27,43 @@
       color: #38bdf8;
       text-decoration: none;
       font-weight: bold;
+      font-size: 14px;
     }
     .container {
-      max-width: 720px;
-      margin: 28px auto;
-      padding: 0 16px;
+      max-width: 920px;
+      margin: 16px auto;
+      padding: 0 14px;
     }
-    .hero {
+    /* صندوق التسجيل المضغوط */
+    .compact-reg {
       background: #fff;
-      padding: 22px;
+      padding: 14px 16px;
       border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-      margin-bottom: 20px;
-      text-align: center;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      margin-bottom: 18px;
+    }
+    .reg-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .reg-top h1 {
+      margin: 0;
+      font-size: 17px;
     }
     .role-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 20px;
+      display: flex;
+      gap: 8px;
     }
     .role-btn {
-      padding: 14px;
-      font-size: 16px;
+      padding: 7px 14px;
+      font-size: 13px;
       font-weight: bold;
-      border-radius: 10px;
-      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
       background: #fff;
       color: #0f172a;
       cursor: pointer;
@@ -66,47 +78,41 @@
       border-color: #059669;
       color: #fff;
     }
-    .box {
-      background: #fff;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    .reg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      align-items: center;
     }
-    label {
-      display: block;
-      font-weight: bold;
-      margin-top: 12px;
-    }
-    input {
+    .reg-grid input {
       width: 100%;
       box-sizing: border-box;
-      padding: 11px;
-      margin-top: 6px;
+      padding: 8px 10px;
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      border-radius: 7px;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 13.5px;
     }
     .submit-btn {
-      margin-top: 18px;
-      width: 100%;
-      padding: 13px;
-      font-size: 16px;
+      padding: 9px 16px;
+      font-size: 13.5px;
       font-weight: bold;
       border: none;
-      border-radius: 8px;
+      border-radius: 7px;
       color: #fff;
       background: #0284c7;
       cursor: pointer;
+      white-space: nowrap;
     }
     .submit-btn.teacher-mode {
       background: #059669;
     }
     .msg {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 8px;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 7px;
       display: none;
+      font-size: 13px;
       font-weight: bold;
     }
     .msg.ok {
@@ -119,6 +125,58 @@
       background: #fee2e2;
       color: #991b1b;
     }
+    /* واجهة الصورة والنبذة الثلاثية */
+    .hero-card {
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .hero-img {
+      width: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      display: block;
+      background: #e2e8f0;
+    }
+    .hero-body {
+      padding: 20px;
+    }
+    .hero-body h2 {
+      margin: 0 0 6px;
+      font-size: 21px;
+    }
+    .hero-body p.intro {
+      margin: 0 0 16px;
+      color: #475569;
+      font-size: 14.5px;
+    }
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .pillar {
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .pillar.teacher-box { border-top: 4px solid #059669; }
+    .pillar.student-box { border-top: 4px solid #0284c7; }
+    .pillar.science-box { border-top: 4px solid #7c3aed; }
+    .pillar h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+    .pillar.teacher-box h3 { color: #065f46; }
+    .pillar.student-box h3 { color: #0369a1; }
+    .pillar.science-box h3 { color: #5b21b6; }
+    .pillar p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #334155;
+    }
   </style>
 </head>
 <body>
@@ -128,46 +186,65 @@
   </header>
 
   <div class="container">
-    <div class="hero">
-      <h1 style="margin:0 0 8px;">مرحباً بك في منصتي</h1>
-      <p style="margin:0;color:#475569;">اختر نوع الحساب للبدء: تسجيل كطالب أو تسجيل كمعلم</p>
-    </div>
+    <!-- قسم تسجيل مضغوط وصغير المساحة -->
+    <section class="compact-reg">
+      <div class="reg-top">
+        <h1 id="formTitle">تسجيل سريع كطالب</h1>
+        <div class="role-switch">
+          <button type="button" id="btnStudent" class="role-btn active student" onclick="setRole('student')">طالب</button>
+          <button type="button" id="btnTeacher" class="role-btn teacher" onclick="setRole('teacher')">معلم</button>
+        </div>
+      </div>
 
-    <div class="role-switch">
-      <button type="button" id="btnStudent" class="role-btn active student" onclick="setRole('student')">
-        تسجيل كطالب
-      </button>
-      <button type="button" id="btnTeacher" class="role-btn teacher" onclick="setRole('teacher')">
-        تسجيل كمعلم
-      </button>
-    </div>
-
-    <div class="box">
-      <h2 id="formTitle" style="margin-top:0;">نموذج تسجيل طالب</h2>
       <form id="regForm">
-        <label>الاسم الكامل</label>
-        <input type="text" id="fullName" required placeholder="اكتب اسمك الثلاثي" />
-
-        <label>رقم الهاتف أو البريد الإلكتروني</label>
-        <input type="text" id="contact" required placeholder="مثال: 010xxxxxxxx أو example@mail.com" />
-
-        <div id="studentFields">
-          <label>الصف / المرحلة الدراسية</label>
-          <input type="text" id="grade" placeholder="مثال: الصف الثالث الثانوي" />
+        <div class="reg-grid">
+          <input type="text" id="fullName" required placeholder="الاسم الكامل" />
+          <input type="text" id="contact" required placeholder="الهاتف أو البريد الإلكتروني" />
+          <input type="text" id="grade" placeholder="الصف / المرحلة الدراسية" />
+          <input type="text" id="subject" placeholder="التخصص / المادة" style="display:none;" />
+          <input type="text" id="experience" placeholder="سنوات الخبرة" style="display:none;" />
+          <button type="submit" id="submitBtn" class="submit-btn">تسجيل كطالب</button>
         </div>
-
-        <div id="teacherFields" style="display:none;">
-          <label>التخصص / المادة الدراسية</label>
-          <input type="text" id="subject" placeholder="مثال: الرياضيات، اللغة العربية، الفيزياء" />
-
-          <label>سنوات الخبرة</label>
-          <input type="text" id="experience" placeholder="مثال: 5 سنوات" />
-        </div>
-
-        <button type="submit" id="submitBtn" class="submit-btn">إتمام التسجيل كطالب</button>
         <div id="statusMsg" class="msg"></div>
       </form>
-    </div>
+    </section>
+
+    <!-- واجهة الصورة والنبذة المقسّمة لـ 3 أجزاء -->
+    <section class="hero-card">
+      <img
+        id="heroImg"
+        class="hero-img"
+        src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80"
+        alt="صورة تعريفية لمنصة منصتي التعليمية"
+      />
+      <div class="hero-body">
+        <h2>عن منصة منصتي (Mansati)</h2>
+        <p class="intro">مساحة تعليمية تجمع بين رسالة العلم، وخبرة المعلم، وطموح الطالب في مكان واحد.</p>
+
+        <div class="pillars">
+          <div class="pillar teacher-box">
+            <h3>للمعلم</h3>
+            <p>
+              مساحة تتيح للمعلم مشاركة خبرته وشرحه بأسلوب واضح ومنظم، والوصول إلى طلاب مهتمين بالتعلم والتطور المستمر.
+            </p>
+          </div>
+
+          <div class="pillar student-box">
+            <h3>للطالب</h3>
+            <p>
+              بيئة تساعد الطالب على الفهم خطوة بخطوة، وبناء أساس قوي، والتواصل مع معلمين يوجهونه نحو التفوق وتحقيق أهدافه.
+            </p>
+          </div>
+
+          <div class="pillar science-box">
+            <h3>للعلم</h3>
+            <p>
+              لأن العلم نور يفتح الآفاق ويرتقي بالعقول، جعلنا هدفنا نشر المعرفة وتبسيطها وتوفير طريق سهل لكل باحث عنها.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script type="module">
@@ -193,26 +270,29 @@
       currentRole = role;
       const btnStudent = document.getElementById("btnStudent");
       const btnTeacher = document.getElementById("btnTeacher");
-      const studentFields = document.getElementById("studentFields");
-      const teacherFields = document.getElementById("teacherFields");
+      const gradeInput = document.getElementById("grade");
+      const subjectInput = document.getElementById("subject");
+      const experienceInput = document.getElementById("experience");
       const formTitle = document.getElementById("formTitle");
       const submitBtn = document.getElementById("submitBtn");
 
       if (role === "student") {
         btnStudent.className = "role-btn active student";
         btnTeacher.className = "role-btn teacher";
-        studentFields.style.display = "block";
-        teacherFields.style.display = "none";
-        formTitle.textContent = "نموذج تسجيل طالب";
-        submitBtn.textContent = "إتمام التسجيل كطالب";
+        gradeInput.style.display = "block";
+        subjectInput.style.display = "none";
+        experienceInput.style.display = "none";
+        formTitle.textContent = "تسجيل سريع كطالب";
+        submitBtn.textContent = "تسجيل كطالب";
         submitBtn.className = "submit-btn";
       } else {
         btnStudent.className = "role-btn student";
         btnTeacher.className = "role-btn active teacher";
-        studentFields.style.display = "none";
-        teacherFields.style.display = "block";
-        formTitle.textContent = "نموذج تسجيل معلم";
-        submitBtn.textContent = "إتمام التسجيل كمعلم";
+        gradeInput.style.display = "none";
+        subjectInput.style.display = "block";
+        experienceInput.style.display = "block";
+        formTitle.textContent = "تسجيل سريع كمعلم";
+        submitBtn.textContent = "تسجيل كمعلم";
         submitBtn.className = "submit-btn teacher-mode";
       }
     };
@@ -249,14 +329,14 @@
         form.reset();
         statusMsg.className = "msg ok";
         statusMsg.textContent = currentRole === "teacher"
-          ? "تم تسجيل حسابك كمعلم بنجاح وسيظهر للإدارة!"
-          : "تم تسجيل حسابك كطالب بنجاح وسيظهر للإدارة!";
+          ? "تم تسجيل حسابك كمعلم بنجاح!"
+          : "تم تسجيل حسابك كطالب بنجاح!";
       } catch (err) {
         statusMsg.className = "msg err";
         statusMsg.textContent = "حدث خطأ أثناء الحفظ. تأكد من إعدادات Firebase.";
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = currentRole === "teacher" ? "إتمام التسجيل كمعلم" : "إتمام التسجيل كطالب";
+        submitBtn.textContent = currentRole === "teacher" ? "تسجيل كمعلم" : "تسجيل كطالب";
       }
     });
   </script>
