@@ -3,22 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الصفحة الرئيسية</title>
+  <title>منصتي - Mansati | تسجيل معلم أو طالب</title>
   <style>
     body {
       font-family: Tahoma, Arial, sans-serif;
-      background: #f4f6f9;
+      background: #f1f5f9;
       margin: 0;
       padding: 0;
-      color: #222;
+      color: #0f172a;
     }
     header {
-      background: #1e293b;
+      background: #0f172a;
       color: #fff;
       padding: 16px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
     header a {
       color: #38bdf8;
@@ -26,67 +28,237 @@
       font-weight: bold;
     }
     .container {
-      max-width: 900px;
-      margin: 30px auto;
+      max-width: 720px;
+      margin: 28px auto;
       padding: 0 16px;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
-    }
-    .card {
+    .hero {
       background: #fff;
-      border-radius: 10px;
-      padding: 18px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-    .card h3 {
-      margin-top: 0;
-      color: #0f172a;
-    }
-    .empty {
-      background: #fff;
-      padding: 24px;
-      border-radius: 10px;
+      padding: 22px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
       text-align: center;
-      color: #64748b;
+    }
+    .role-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .role-btn {
+      padding: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .role-btn.active.student {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #fff;
+    }
+    .role-btn.active.teacher {
+      background: #059669;
+      border-color: #059669;
+      color: #fff;
+    }
+    .box {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px;
+      margin-top: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 15px;
+    }
+    .submit-btn {
+      margin-top: 18px;
+      width: 100%;
+      padding: 13px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      background: #0284c7;
+      cursor: pointer;
+    }
+    .submit-btn.teacher-mode {
+      background: #059669;
+    }
+    .msg {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      display: none;
+      font-weight: bold;
+    }
+    .msg.ok {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .msg.err {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
     }
   </style>
 </head>
 <body>
   <header>
-    <div><strong>موقعي</strong></div>
+    <div><strong>منصتي (Mansati)</strong></div>
     <a href="admin.html">لوحة الإدارة (Admin)</a>
   </header>
 
   <div class="container">
-    <h2>أحدث العناصر</h2>
-    <div id="itemsList" class="grid"></div>
+    <div class="hero">
+      <h1 style="margin:0 0 8px;">مرحباً بك في منصتي</h1>
+      <p style="margin:0;color:#475569;">اختر نوع الحساب للبدء: تسجيل كطالب أو تسجيل كمعلم</p>
+    </div>
+
+    <div class="role-switch">
+      <button type="button" id="btnStudent" class="role-btn active student" onclick="setRole('student')">
+        تسجيل كطالب
+      </button>
+      <button type="button" id="btnTeacher" class="role-btn teacher" onclick="setRole('teacher')">
+        تسجيل كمعلم
+      </button>
+    </div>
+
+    <div class="box">
+      <h2 id="formTitle" style="margin-top:0;">نموذج تسجيل طالب</h2>
+      <form id="regForm">
+        <label>الاسم الكامل</label>
+        <input type="text" id="fullName" required placeholder="اكتب اسمك الثلاثي" />
+
+        <label>رقم الهاتف أو البريد الإلكتروني</label>
+        <input type="text" id="contact" required placeholder="مثال: 010xxxxxxxx أو example@mail.com" />
+
+        <div id="studentFields">
+          <label>الصف / المرحلة الدراسية</label>
+          <input type="text" id="grade" placeholder="مثال: الصف الثالث الثانوي" />
+        </div>
+
+        <div id="teacherFields" style="display:none;">
+          <label>التخصص / المادة الدراسية</label>
+          <input type="text" id="subject" placeholder="مثال: الرياضيات، اللغة العربية، الفيزياء" />
+
+          <label>سنوات الخبرة</label>
+          <input type="text" id="experience" placeholder="مثال: 5 سنوات" />
+        </div>
+
+        <button type="submit" id="submitBtn" class="submit-btn">إتمام التسجيل كطالب</button>
+        <div id="statusMsg" class="msg"></div>
+      </form>
+    </div>
   </div>
 
-  <script>
-    const itemsList = document.getElementById("itemsList");
-    const items = JSON.parse(localStorage.getItem("site_items") || "[]");
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    if (items.length === 0) {
-      itemsList.innerHTML = '<div class="empty">لا توجد عناصر حالياً. أضف عناصر من صفحة Admin.</div>';
-    } else {
-      itemsList.innerHTML = items.map(item => `
-        <div class="card">
-          <h3>${escapeHTML(item.title)}</h3>
-          <p>${escapeHTML(item.description)}</p>
-        </div>
-      `).join("");
-    }
+    // ضع بيانات مشروعك من Firebase هنا
+    const firebaseConfig = {
+      apiKey: "PUT_YOUR_API_KEY",
+      authDomain: "PUT_YOUR_AUTH_DOMAIN",
+      projectId: "PUT_YOUR_PROJECT_ID",
+      storageBucket: "PUT_YOUR_STORAGE_BUCKET",
+      messagingSenderId: "PUT_YOUR_MESSAGING_SENDER_ID",
+      appId: "PUT_YOUR_APP_ID"
+    };
 
-    function escapeHTML(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let currentRole = "student";
+
+    window.setRole = function(role) {
+      currentRole = role;
+      const btnStudent = document.getElementById("btnStudent");
+      const btnTeacher = document.getElementById("btnTeacher");
+      const studentFields = document.getElementById("studentFields");
+      const teacherFields = document.getElementById("teacherFields");
+      const formTitle = document.getElementById("formTitle");
+      const submitBtn = document.getElementById("submitBtn");
+
+      if (role === "student") {
+        btnStudent.className = "role-btn active student";
+        btnTeacher.className = "role-btn teacher";
+        studentFields.style.display = "block";
+        teacherFields.style.display = "none";
+        formTitle.textContent = "نموذج تسجيل طالب";
+        submitBtn.textContent = "إتمام التسجيل كطالب";
+        submitBtn.className = "submit-btn";
+      } else {
+        btnStudent.className = "role-btn student";
+        btnTeacher.className = "role-btn active teacher";
+        studentFields.style.display = "none";
+        teacherFields.style.display = "block";
+        formTitle.textContent = "نموذج تسجيل معلم";
+        submitBtn.textContent = "إتمام التسجيل كمعلم";
+        submitBtn.className = "submit-btn teacher-mode";
+      }
+    };
+
+    const form = document.getElementById("regForm");
+    const statusMsg = document.getElementById("statusMsg");
+    const submitBtn = document.getElementById("submitBtn");
+
+    form.addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const fullName = document.getElementById("fullName").value.trim();
+      const contact = document.getElementById("contact").value.trim();
+      const grade = document.getElementById("grade").value.trim();
+      const subject = document.getElementById("subject").value.trim();
+      const experience = document.getElementById("experience").value.trim();
+
+      if (!fullName || !contact) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "جاري الإرسال...";
+
+      try {
+        await addDoc(collection(db, "registrations"), {
+          role: currentRole,
+          fullName,
+          contact,
+          grade: currentRole === "student" ? grade : "",
+          subject: currentRole === "teacher" ? subject : "",
+          experience: currentRole === "teacher" ? experience : "",
+          createdAt: serverTimestamp()
+        });
+
+        form.reset();
+        statusMsg.className = "msg ok";
+        statusMsg.textContent = currentRole === "teacher"
+          ? "تم تسجيل حسابك كمعلم بنجاح وسيظهر للإدارة!"
+          : "تم تسجيل حسابك كطالب بنجاح وسيظهر للإدارة!";
+      } catch (err) {
+        statusMsg.className = "msg err";
+        statusMsg.textContent = "حدث خطأ أثناء الحفظ. تأكد من إعدادات Firebase.";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = currentRole === "teacher" ? "إتمام التسجيل كمعلم" : "إتمام التسجيل كطالب";
+      }
+    });
   </script>
 </body>
 </html>
