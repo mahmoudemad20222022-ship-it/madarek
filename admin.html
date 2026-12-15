@@ -3,33 +3,90 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إدارة المنصة | Mansati Admin</title>
+  <title>الصفحة الرئيسية</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
-    header { background: #1e293b; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
-    header a { color: #93c5fd; text-decoration: none; }
-    main { max-width: 900px; margin: 32px auto; padding: 0 16px; }
-    .card { background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
-    input, textarea, button { width: 100%; padding: 10px; margin-top: 8px; margin-bottom: 14px; border-radius: 8px; border: 1px solid #cbd5e1; box-sizing: border-box; }
-    button { background: #2563eb; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+      color: #222;
+    }
+    header {
+      background: #1e293b;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 0 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .card h3 {
+      margin-top: 0;
+      color: #0f172a;
+    }
+    .empty {
+      background: #fff;
+      padding: 24px;
+      border-radius: 10px;
+      text-align: center;
+      color: #64748b;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div><strong>لوحة إدارة منصتي (Admin)</strong></div>
-    <a href="index.html">العودة للرئيسية</a>
+    <div><strong>موقعي</strong></div>
+    <a href="admin.html">لوحة الإدارة (Admin)</a>
   </header>
-  <main>
-    <div class="card">
-      <h2>إضافة درس أو دورة جديدة</h2>
-      <form onsubmit="event.preventDefault(); alert('تم حفظ النموذج مبدئياً (اربطه بقاعدة بيانات للحفظ الفعلي).');">
-        <label>عنوان الدورة / الدرس</label>
-        <input type="text" placeholder="مثال: مقدمة في البرمجة" required />
-        <label>الوصف</label>
-        <textarea rows="4" placeholder="اكتب ملخصاً للدرس..."></textarea>
-        <button type="submit">حفظ</button>
-      </form>
-    </div>
-  </main>
+
+  <div class="container">
+    <h2>أحدث العناصر</h2>
+    <div id="itemsList" class="grid"></div>
+  </div>
+
+  <script>
+    const itemsList = document.getElementById("itemsList");
+    const items = JSON.parse(localStorage.getItem("site_items") || "[]");
+
+    if (items.length === 0) {
+      itemsList.innerHTML = '<div class="empty">لا توجد عناصر حالياً. أضف عناصر من صفحة Admin.</div>';
+    } else {
+      itemsList.innerHTML = items.map(item => `
+        <div class="card">
+          <h3>${escapeHTML(item.title)}</h3>
+          <p>${escapeHTML(item.description)}</p>
+        </div>
+      `).join("");
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
 </body>
 </html>
